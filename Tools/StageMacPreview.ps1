@@ -27,6 +27,7 @@ $info=@"
 <key>CFBundleExecutable</key><string>TouchpanelDirect</string>
 <key>CFBundleIdentifier</key><string>com.oznetmaster.touchpaneldirect.preview</string>
 <key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleGetInfoString</key><string>Touchpanel Direct 1.0.0-rc.1</string>
 <key>CFBundleShortVersionString</key><string>1.0.0</string>
 <key>CFBundleVersion</key><string>1.0.0</string>
 <key>LSUIElement</key><true/>

@@ -15,6 +15,7 @@
 /docs/*
 !/docs/GettingStarted.md
 !/docs/Build.md
+!/docs/ReleaseNotes.md
 !/docs/Compatibility.md
 !/docs/FirstRoom.md
 !/docs/Installer.md

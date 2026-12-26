@@ -2,7 +2,9 @@
 
 **Design the controls around the way people use the house.** Touchpanel Direct connects custom VT Pro-e projects on compatible Crestron touchscreens and remotes to Crestron Home. Home runs the equipment and automation. The dealer decides what each person sees, which controls belong together and what a press should do.
 
-> **Production release · Version 1.0.0 · SDK 29 · Windows x64 and macOS.** Review the [tested Home versions and limits](docs/Compatibility.md) before planning a site.
+> **Pre-release · Version 1.0.0-rc.1 · SDK 29 · Windows x64 and macOS.** Review the [tested Home versions and limits](docs/Compatibility.md) before planning a site.
+
+**Before opening the installer** — Windows binaries are unsigned. Mac apps have local ad hoc signatures without Apple Developer ID or notarisation. See [download verification and first launch](docs/GettingStarted.md). The installer includes the unchanged 1.0.000.0000 Home driver.
 
 **Check the panel first.** Crestron Home-only residential touchpanels (-R models, including TSW-1070R) cannot run a custom VT Pro-e project and are incompatible with Touchpanel Direct. Keep them on the native Home interface. For Direct, check the full model number and confirm that the panel supports User Project mode before ordering or reusing it.
 

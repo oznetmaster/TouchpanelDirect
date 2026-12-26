@@ -1,14 +1,22 @@
-# Start Touchpanel Direct 1.0.0
+# Start Touchpanel Direct 1.0.0-rc.1
+
+## Verify the pre-release before opening it
+
+Use the ZIP for your computer from the publisher's GitHub release. Before extracting it, compare its entire SHA-256 with the matching entry in SHA256SUMS.txt. For example, in the download folder run `Get-FileHash .\TouchpanelDirect-1.0.0-rc.1-win-x64-unsigned.zip` in PowerShell or `shasum -a 256 TouchpanelDirect-1.0.0-rc.1-osx-arm64-adhoc.zip` in Terminal. On Intel use the osx-x64 filename. A matching hash confirms the downloaded bytes. Verify the source separately. Stop if anything differs.
+
+Windows may show Unknown publisher or a SmartScreen warning. The Windows kit has no publisher signature. The Mac apps have local ad hoc signatures and lack Developer ID signing and Apple notarisation. If you need a verified publisher, wait for a signed release. Leave system security settings enabled.
+
+On a Mac, extract the ZIP in Finder, move the entire Touchpanel Direct folder to a permanent location and open the app. If macOS cannot verify the developer, proceed only if you have checked the download and trust its source. After the first attempt, open **System Settings → Privacy & Security** and select **Open Anyway** for Touchpanel Direct if available. Confirm the app name. Stop if macOS reports damage or malware, or if device policy blocks the app. See [Apple's guidance](https://support.apple.com/en-au/102445).
 
 The installer opens in your default browser and runs on your computer. Keep the local session link private. Use **Work offline** to explore layouts without a processor. The platform driver runs on Home after commissioning, so the computer can leave the site.
 
 ## Choose a kit
 
 * **Windows x64** needs the [ASP.NET Core Runtime 10 x64](https://dotnet.microsoft.com/download/dotnet/10). Extract the full ZIP before running **Start Touchpanel Direct.cmd**. Keep the Installer folder intact.
-* **Mac** users can check the chip under **About This Mac**. Use osx-arm64 for Apple silicon or osx-x64 for Intel. The Mac app includes its runtime. Extract the whole ZIP, retain the documentation and open **Touchpanel Direct.app**. If the Mac blocks it, check the distribution and contact the publisher. Use **Quit installer** when finished. Closing a tab can leave the local server running.
+* **Mac** users can check the chip under **About This Mac**. Use osx-arm64 for Apple silicon or osx-x64 for Intel. The Mac app includes its runtime. Extract the whole ZIP, retain the documentation and open **Touchpanel Direct.app**. Use **Quit installer** when finished. Closing a tab can leave the local server running.
 * **TouchpanelDirect.pkg** is the Crestron driver. The installer already contains it. Do not open it with the macOS package installer.
 
-Compare the archive SHA-256 with the published digest before use. On Windows use `Get-FileHash` and on a Mac use `shasum -a 256` followed by the quoted archive path. Confirm the publisher separately. A hash verifies matching bytes.
+Start with **Work offline**. Before connecting a live site, confirm the processor identity and make a backup.
 
 ## Prepare a live connection
 

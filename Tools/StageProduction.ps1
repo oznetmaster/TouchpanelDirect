@@ -54,7 +54,7 @@ if($toc.Count -ne 15){throw 'Help topics missing'}
 $guide=@"
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Touchpanel Direct · Installer handbook</title>
 <style>body{font:17px/1.6 "Segoe UI",sans-serif;color:#173044;margin:auto;max-width:840px;padding:5vw;overflow-wrap:anywhere}a{color:#006a65}header{border-top:6px solid #006a65}h1,h2{line-height:1.2;break-after:avoid}li{margin:.5em 0}h2{margin-top:2.2em;border-top:1px solid #bfd4da;padding-top:.8em}pre{white-space:pre-wrap;background:#edf4f5;padding:1em}nav ol{columns:2}nav li{break-inside:avoid;margin:0}section{scroll-margin-top:1em}@media(max-width:620px){nav ol{columns:1}}@media print{body{font-size:11pt;padding:0}li,pre{break-inside:avoid}section{break-inside:avoid}}</style></head>
-<body><header><p>NEIL COLVIN · VERSION 1.0.0 · SDK 29 · PRODUCTION RELEASE</p><h1>Touchpanel Direct</h1><p>Installer handbook · Windows and macOS</p></header>
+<body><header><p>NEIL COLVIN · VERSION 1.0.0-rc.1 · SDK 29 · PRE-RELEASE</p><h1>Touchpanel Direct</h1><p>Installer handbook · Windows and macOS</p></header>
 <nav><ol>$($toc -join '')</ol></nav>$body</body></html>
 "@
 [IO.File]::WriteAllText("$root/docs/Handbook.html",$guide)
@@ -89,7 +89,7 @@ $manifest=Get-ChildItem $root -File -Recurse|Sort-Object FullName|ForEach-Object
   (Get-FileHash $_.FullName).Hash+'  '+$relative
 }
 $manifest|Set-Content "$root/SHA256SUMS.txt" -Encoding ascii
-$kit="$stage/TouchpanelDirect-1.0.0-win-x64.zip"
+$kit="$stage/TouchpanelDirect-1.0.0-rc.1-win-x64-unsigned.zip"
 [IO.Compression.ZipFile]::CreateFromDirectory($root,$kit,[IO.Compression.CompressionLevel]::Optimal,$true)
 [IO.Compression.ZipFile]::ExtractToDirectory($kit,"$stage/extracted")
 $test="$stage/extracted/Touchpanel Direct"

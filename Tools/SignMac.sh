@@ -5,11 +5,12 @@ set -euo pipefail
 umask 077
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 case "${1:-}" in
+  --prerelease) test "$#" = 3 || exit 2; signer=-; mode=prerelease ;;
   --test) test "$#" = 3 || exit 2; signer=-; mode=test ;;
   --release) test "$#" = 5 || exit 2; signer=$4; profile=$5; mode=release
     [[ "$signer" =~ ^[a-fA-F0-9]{40}$ && -n "$profile" ]] || exit 2
     security find-identity -v -p codesigning | grep -Fi "$signer" | grep 'Developer ID Application:' >/dev/null ;;
-  *) echo "Use --test INPUT.tar.gz SHA256 or --release INPUT.tar.gz SHA256 CERT_HASH NOTARY_PROFILE" >&2; exit 2 ;;
+  *) echo "Use --prerelease or --test INPUT.tar.gz SHA256 or --release INPUT.tar.gz SHA256 CERT_HASH NOTARY_PROFILE" >&2; exit 2 ;;
 esac
 archive=$2
 [[ -f "$archive" && "$3" =~ ^[a-fA-F0-9]{64}$ ]] || exit 2
@@ -26,6 +27,7 @@ kit="$scratch/Touchpanel Direct"
 tar -xzf "$archive" -C "$kit"
 app="$kit/Touchpanel Direct.app"
 exe="$app/Contents/MacOS/TouchpanelDirect"
+plutil -insert NSLocalNetworkUsageDescription -string 'Touchpanel Direct connects to the Crestron Home processor and panels you select to read their status and apply changes you confirm.' "$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"
 test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = com.oznetmaster.touchpaneldirect
 test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = 1.0.0
@@ -84,6 +86,11 @@ fi
   find . -type f ! -name SHA256SUMS.txt | LC_ALL=C sort | while read -r f; do shasum -a 256 "$f"; done > SHA256SUMS.txt
 )
 out="$scratch/TouchpanelDirect-1.0.0-$rid$suffix.zip"
+if [[ "$mode" = prerelease ]]; then
+  grep -Fq '1.0.0-rc.1' "$kit/docs/GettingStarted.md"
+  grep -Fq '1.0.0-rc.1' "$app/Contents/Resources/runtime/Setup.html"
+  out="$scratch/TouchpanelDirect-1.0.0-rc.1-$rid-adhoc.zip"
+fi
 ditto -c -k --keepParent "$kit" "$out"
 ditto -x -k "$out" "$scratch/check"
 cd "$scratch/check/Touchpanel Direct"

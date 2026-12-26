@@ -1,4 +1,6 @@
-# Building and signing Touchpanel Direct 1.0.0
+# Building Touchpanel Direct 1.0.0-rc.1
+
+For this pre-release use the unsigned Windows staging path. For each Mac input use `bash Tools/SignMac.sh --prerelease INPUT.tar.gz SHA256` on macOS. Only distribute the verified RC ZIPs, the original driver, release notes and the combined checksums with explicit publication approval. Reserve the production signing instructions below for a separate final release checkout.
 
 The product consists of the SDK 29 platform and room driver plus the local browser installer. Use a clean checkout at the same commit on each machine. Keep configuration, personal projects, certificates, developer tools and hardware traces outside source control.
 
@@ -35,6 +37,35 @@ With release authorisation, use bash Tools/SignMac.sh --release INPUT SHA256 CER
 
 ## Build the driver from source
 
-The original Windows build uses the .NET Framework 4.7.2 reference assemblies, Python 3, PowerShell, the SDK 29.0.10 DevKit and ProgramInterface NuGet packages in the user cache, and dotnet-ilrepack 2.0.48 installed with dotnet tool install dotnet-ilrepack --version 2.0.48 --tool-path Tools/merge16. The build script fetches and verifies ManifestUtil 29.0.10. Use sibling checkouts of CrestronHomeDevTools (tag v1.37.0), SimpleWeather (build its net472 Release target first) and BuildAutomation (PublicDriverPackaging guard). See Platform/dependency-notices.json for the exact assembly hashes. Build in a separate clean tree with ./Platform/Build.ps1. Run the tests in Tests/Commissioning, Tests/Gateways and Tests/PanelCommissioning with dotnet run -c Release --project and the corresponding project path after restoring their locked dependencies.
+The original Windows build uses the .NET Framework 4.7.2 reference assemblies, Python 3, PowerShell, the SDK 29.0.10 DevKit and ProgramInterface NuGet packages in the user cache, and dotnet-ilrepack 2.0.48 installed with dotnet tool install dotnet-ilrepack --version 2.0.48 --tool-path Tools/merge16. The build script fetches and verifies ManifestUtil 29.0.10. Use sibling checkouts of CrestronHomeDevTools (tag v1.37.0), SimpleWeather (build its net472 Release target first) and BuildAutomation (PublicDriverPackaging guard). See Platform/dependency-notices.json for the exact assembly hashes. Build in a separate clean tree with ./Platform/Build.ps1.
 
 A fresh merge can have different assembly identifiers and container timestamps. Never substitute it for the approved package. For a new release review the new binary, notices, package verification and hardware results before changing the recorded hashes and version checks.
+
+## Test from a clean checkout with the released driver
+
+After importing the verified package, restore the SDK reference assemblies for the offline simulators. This step avoids rebuilding the driver. Use PowerShell 7 from the repository root.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$tool = 'Platform/obj/manifest-29.0.10'
+$zip = "$tool.zip"
+New-Item -ItemType Directory -Force Platform/obj | Out-Null
+if (!(Test-Path -LiteralPath $zip)) {
+    Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/crestron.devicedrivers.manifestutil/29.0.10/crestron.devicedrivers.manifestutil.29.0.10.nupkg' -OutFile $zip
+}
+if ((Get-FileHash $zip).Hash -ne 'ADD49EEA1403FAA47BE2FB14B7E0E142B121EA2655B0792E72B133C571BE0195') {
+    throw 'ManifestUtil package hash mismatch'
+}
+Expand-Archive -LiteralPath $zip -DestinationPath $tool -Force
+foreach ($suite in 'Commissioning','Gateways','PanelCommissioning') {
+    $project = "Tests/$suite/$suite.csproj"
+    dotnet restore $project --locked-mode
+    if ($LASTEXITCODE) { throw "Restore failed for $suite" }
+    dotnet build $project -c Release --no-restore
+    if ($LASTEXITCODE) { throw "Build failed for $suite" }
+    dotnet "Tests/$suite/bin/Release/net10.0/$suite.dll"
+    if ($LASTEXITCODE) { throw "Test failed for $suite" }
+}
+```
+
+The gateway and panel simulators require local TCP sockets, including port 49483. Run the suites sequentially and close any competing test listeners. The packaged driver is loaded inside the simulator process. If a local connection times out, record the launcher, port and failing step before retrying. Keep security protections enabled.

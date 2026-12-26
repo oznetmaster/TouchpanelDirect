@@ -13,7 +13,7 @@ function Test-Digests([string]$folder){
     return $lines.Count
 }
 if((Test-Digests $Stage) -ne 2){throw 'Missing output'}
-$kit=Get-Item -LiteralPath "$Stage/TouchpanelDirect-1.0.0-win-x64.zip"
+$kit=Get-Item -LiteralPath "$Stage/TouchpanelDirect-1.0.0-rc.1-win-x64-unsigned.zip"
 $work=(New-Item -ItemType Directory -Path ("artifacts/production-check-"+[guid]::NewGuid().ToString('N'))).FullName
 [IO.Compression.ZipFile]::ExtractToDirectory($kit.FullName,$work)
 $root=Join-Path $work 'Touchpanel Direct'
@@ -29,7 +29,10 @@ foreach($file in $runtime){
 if((Get-FileHash "$root/Installer/TouchpanelDirect.pkg").Hash -ne '6A44A58297C43352D93319F1DF20B7727744D50F8EE27998E637B14A7D9027B2'){throw 'Wrong driver'}
 foreach($doc in "README.md","docs/Compatibility.md","docs/FirstRoom.md","docs/Installer.md","docs/SimplToHome.md","docs/Handbook.html","Installer/Setup.html"){
     $content=Get-Content -LiteralPath "$root/$doc" -Raw
-    if($content -notmatch "TSW-1070R" -or $content -match "(?i)\bbeta\b|pre-release"){throw "Check $doc"}
+    if($content -notmatch "TSW-1070R" -or $content -match "(?i)\bbeta\b|production release|No macOS installer"){throw "Check $doc"}
+}
+foreach($doc in 'README.md','docs/Compatibility.md','docs/GettingStarted.md','docs/Handbook.html','Installer/Setup.html'){
+    if(!(Select-String -SimpleMatch '1.0.0-rc.1' -Quiet -LiteralPath "$root/$doc")){throw "Missing RC label in $doc"}
 }
 "PASS $count digests, version 1.0.0 runtime and residential panel guidance"
 $links=0
