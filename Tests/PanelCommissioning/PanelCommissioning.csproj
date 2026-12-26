@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DriverDir>../../Platform/bin/verified</DriverDir>
+    <SdkDir>../../Platform/obj/manifest-29.0.10/tools/net8.0/any</SdkDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Commissioning/HostLog.cs" Link="HostLog.cs" />
+    <Compile Include="../../Platform/Runtime/CipSession.cs;../../Platform/Runtime/InputHistory.cs;../../Platform/Runtime/PanelHub.cs" />
+
+    
+    <Reference Include="TouchpanelDirect" HintPath="$(DriverDir)/TouchpanelDirect.dll" />
+    <Reference Include="Crestron.DeviceDrivers.SDK" HintPath="$(SdkDir)/Crestron.DeviceDrivers.SDK.dll" />
+    <Reference Include="Crestron.DeviceDrivers.EntityModel" HintPath="$(SdkDir)/Crestron.DeviceDrivers.EntityModel.dll" />
+    <Reference Include="Crestron.DeviceDrivers.API" HintPath="$(SdkDir)/Crestron.DeviceDrivers.API.dll" />
+    <Reference Include="Newtonsoft.Json.Compact" HintPath="$(SdkDir)/Newtonsoft.Json.Compact.dll" />
+    <None Include="$(DriverDir)/TouchpanelDirect.pkg" Link="TouchpanelDirect.pkg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="../../Platform/ProfileSources.props" />
+</Project>

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "inventorySha256": "88408afdf64e961ee7e89c010d9baec637ed8ad4be6bde500c01499cbe060b02",
+  "noticesSha256": "96f013322d5b2f4f31b4eff7d59ca62432c47de7f877fabd0962e64b8bdf38ea",
+  "fileName": "THIRD-PARTY-NOTICES.txt",
+  "mergedDependencies": {
+    "hafner.compatibility.callerinformationattributes.g2.dll": "aa8a463f94c4a72539d8b263ab2a234bcd4e53bf45ef965553ca85601023eb60",
+    "hafner.compatibility.constantexpectedattribute.dll": "fe679285089dcd602ace1af59f94fce66b8deba14602e9a43ea24413ca8a11c2",
+    "hafner.compatibility.dynamicallyaccessedmembersattribute.dll": "f7dbdfea2f14045203cfd2470e5325053e0d1f5cf5b7250efe13e2865783b8ea",
+    "hafner.compatibility.experimentalattribute.dll": "b65aae3dde1ab075fdbd873b7bc54bab401eb4098458782779994cef8b01fca5",
+    "hafner.compatibility.featureguardattribute.dll": "b0531f0cec6c09bea85bbb4d5ced6b024d2bcb2cc786cfd7bbcfb634f17fc97a",
+    "hafner.compatibility.metapackage.dll": "831cfb26d556c0c0c935ee43a7f4ad0c0ef76c935f2fc6ec5cd2ad9617f6e5b4",
+    "hafner.compatibility.nullablereferencetypeattributes.g1.dll": "a58f1499d1ef37c064d9e0774012c6fb87b5dd011f69af3c178516d0a4a9588b",
+    "hafner.compatibility.nullablereferencetypeattributes.g2.dll": "6c10a8e680e52580c4b3a62020fb9eaf1b3cfc234c22d64350328915dbff5eaf",
+    "hafner.compatibility.nullablereferencetypeattributes.g3.dll": "ba10d998bbe02372790a6a4e4876b376c520fab4b1f9aca94a86a7cca3c353a5",
+    "microsoft.bcl.asyncinterfaces.dll": "1009baea2f1a87f37530a1eecedbe1e7f42227df8ca9775799bf403cee022325",
+    "microsoft.bcl.hashcode.dll": "3a4e851ee5fc0f6182aa5a3d65dc56fcd6979b65334b5c3b92fbdc791457c0ab",
+    "microsoft.bcl.memory.dll": "f994b4dc7c27499c927aefcf542ae34abc0aa4c4dbd13283c9e0c7f7a6abf0d5",
+    "simpleweather.dll": "de1971f725f8c72a060d6bb8a6c1e492a3dbf0bf63eafb491c4744822306c8f0",
+    "system.buffers.dll": "2d78d770c9cb997199154ae8c018b9f1d1efbc86729f7264dde6dbad2a12cac3",
+    "system.io.pipelines.dll": "eb4d58a1769115fe6452437fa0e5e0bc22e140366d67e688b81d1dc8f61ec74a",
+    "system.memory.dll": "d5e8e4866f9cfa66f7765660f84b210198893e55335487afe5ebda342c0e913d",
+    "system.numerics.vectors.dll": "20c2fa81b8c70d651099d762954f285fd4f942e63b2d7217c145dab8d4b2f4c9",
+    "system.runtime.compilerservices.unsafe.dll": "08cbd7278b66f1e68425a82d4b97181a4130d93e3dd91831407aba7212ccdacf",
+    "system.text.encodings.web.dll": "2ca6caee74e5e7c3714ed8284970813befaba446fc82e17d9d07397eed8d93d7",
+    "system.text.json.dll": "8bc0e77a67553d9b16eee8981365f1b13d9de714a540cef1051daf0d1a392eba",
+    "system.threading.tasks.extensions.dll": "af4e13ef418fd89b432de20cd1dfb7fa10a7179c8dd049c9856316e50c5949ca"
+  },
+  "packageSha256": "6a44a58297c43352d93319f1df20b7727744d50f8ee27998e637b14a7d9027b2",
+  "packagedNoticesVerified": true
+}

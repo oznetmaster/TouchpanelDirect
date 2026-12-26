@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Runtime/Mapping.cs;$(MSBuildThisFileDirectory)Runtime/Feedback.cs;$(MSBuildThisFileDirectory)Runtime/PanelSpec.cs;$(MSBuildThisFileDirectory)Runtime/PlaybackFeed.cs;$(MSBuildThisFileDirectory)Runtime/TileGrid.cs;$(MSBuildThisFileDirectory)Runtime/ProjectHost.cs;$(MSBuildThisFileDirectory)../Media36/NowPlaying.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,2 @@
+# Preserve exact bytes of the manifest, licence, notices and signed inputs.
+* -text

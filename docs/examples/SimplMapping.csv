@@ -1,0 +1,4 @@
+Room,Panel,Page or key,Input,SIMPL behaviour,Home event or action,When,Release,Home target,Feedback required,Expected result,Test result,Rollback reference
+Entrance,Wall panel,Arrive,D401,Recall arrival scene,Custom1,Always,,Arrival scene,Verify lighting at load,One scene recall and media stays off,Pending,
+Entrance,Wall panel,Leave,D402,Recall departure scene,Custom2,Always,,Departure scene,Verify lighting at load,One scene recall and media stays off,Pending,
+Media room,Remote,Right,D301,Move selection right,Right,Source active,,Selected player,Visible selection,Only selected player moves,Pending,

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Company>Neil Colvin</Company>
+    <Product>Touchpanel Direct Installer</Product>
+    <Copyright>Copyright (c) 2026 Neil Colvin</Copyright>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Platform/RoomMap.cs" Link="RoomMap.cs" />
+    <PackageReference Include="CrestronHomeDevTools" />
+    <Content Include="../Platform/bin/verified/TouchpanelDirect.pkg" Link="TouchpanelDirect.pkg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Setup.html" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="../Platform/ProfileSources.props" />
+</Project>

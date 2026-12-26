@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Touchpanel Direct · Setup</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#182f43;background:#f4f7f9;--accent:#056d66;--line:#d4dfe6}
+header,.row,.bar,.foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.bar,header,.foot{justify-content:space-between}
+header{background:#10293c;color:white;padding:18px max(4vw,calc((100% - 1100px)/2));box-shadow:0 3px 9px #0c30401c}
+.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:650;letter-spacing:-.45px}
+header small{color:#a9c4d4;font-size:13px;font-weight:400;letter-spacing:0}
+#site,header button[data-do="quitInstaller"]{border:1px solid #547387;border-radius:8px;background:#1b384e;color:white;font-weight:500}#site:hover,header button[data-do="quitInstaller"]:hover:not(:disabled){background:#304c60;color:white}
+main,footer,nav{width:min(1100px,92%);margin:auto}nav{display:flex;gap:6px;padding:24px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:transparent;padding:5px 12px 5px 0;display:flex;gap:9px;align-items:center}
+nav b,.badge{background:#dfe8ed;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:13px}
+nav button[aria-current] b,.primary,.selected .badge{background:var(--accent);color:white}nav button[aria-current]{color:var(--accent)}h1{font-size:clamp(26px,3vw,36px);letter-spacing:-1px;line-height:1.15;margin:18px 0 9px}h2{margin:0 0 7px;font-size:19px;letter-spacing:-.3px}p{margin:4px 0 12px;color:#536b7d}.muted,small{color:#587184;font-size:13px}
+.box,.choice{padding:22px;border:1px solid var(--line);border-radius:14px;background:white;box-shadow:0 2px 3px #19395306;min-width:0}
+.grid,.split,.fields,.options{display:grid;gap:18px;margin:20px 0;grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr)}.options{grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:12px}.fields{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:10px 0}
+button,.file,input,select{font:inherit;color:inherit;border-radius:8px;background:white;border:1px solid #bcced9;padding:10px 14px}
+input,select{width:100%;min-width:0;padding:9px;font-weight:400}input[type=checkbox]{width:auto;accent-color:var(--accent)}
+button,.file{cursor:pointer;font-weight:600;line-height:1.35}button:hover:not(:disabled),.file:hover{border-color:var(--accent);background:#eef9f7;color:#075855}
+button:disabled{cursor:default;opacity:.52}button.primary{border:1px solid transparent;background:var(--accent);color:white}button.primary:hover:not(:disabled){background:#05524d;color:white}
+.choice{display:flex;align-items:start;flex-direction:column;gap:8px;text-align:left;overflow-wrap:anywhere}.choice strong{font-size:17px}.choice small{font-weight:400}.choice svg{color:#116d69}.selected{background:#eefaf7;border:2px solid var(--accent);padding:21px}
+.eyebrow,.tag{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--accent)}.tag{letter-spacing:.3px;background:#e4f4ef;border-radius:6px;padding:4px 9px;display:inline-block}
+.note,.warn,.error{border-radius:9px;background:#e3f1f5;color:#235472;padding:13px 16px;margin:14px 0;overflow-wrap:anywhere}.warn{background:#fff3da;color:#774700}.error{background:#ffedee;color:#953535}label{display:block;font-size:14px;font-weight:600;min-width:0}label input,label select{margin-top:5px}label.file{display:inline-block}summary{cursor:pointer;font-weight:600;color:#265671;padding:8px 0}
+.foot{margin-top:24px;padding:18px 0;border-top:1px solid var(--line)}footer{color:#65798b;font-size:13px;padding:12px 0 30px}
+.item{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.item:last-child{padding-bottom:0}.action{color:var(--accent);border:none;background:transparent;padding:6px}
+.list{max-height:470px;overflow:auto;margin-top:8px}.mapping{display:grid;grid-template-columns:1fr 1.6fr 1.4fr .95fr auto;gap:9px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.mapping label{font-size:12px;color:#476177}.mapping select,.mapping input{font-size:14px;color:#182f43}
+.pic{background:#e6f2f1;border-radius:12px;display:inline-flex;padding:12px;margin-bottom:6px}.sub{flex:1;min-width:180px}
+:focus-visible,.file:focus-within{outline:3px solid #efac41;outline-offset:3px}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+@media(min-width:801px){#planning{grid-template-columns:minmax(225px,1fr) minmax(0,3fr)}}@media(max-width:800px){.grid,.split{grid-template-columns:1fr}.mapping{grid-template-columns:1fr 1fr}nav{gap:3px}nav button{font-size:12px;padding-right:5px}.box{padding:15px}header small{display:none}.options{grid-template-columns:1fr 1fr}}
+.bindingColumns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.bindingColumns>div{background:#f2f6f8;padding:10px;border-radius:8px}
+.bindingRow .issue{color:#a12620;font-weight:650}
+.bindingRow label{margin-top:10px}
+.bindingRow[hidden]{display:none}
+.bindingHelp{max-width:min(520px,90vw);border:0;border-radius:14px;color:#183549;padding:26px;line-height:1.55}
+.bindingHelp::backdrop{background:#0c243680}
+@media(max-width:600px){.bindingColumns{grid-template-columns:1fr}}
+#fieldGuide{width:min(700px,94vw);padding:22px;border:0;border-radius:16px;color:#182f43;max-height:92dvh;box-shadow:0 14px 55px #10293c40}
+#fieldGuide::backdrop{background:#10293c99}
+.guideBar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:18px}
+#guideTopic{color:#075855;font-weight:600}
+#chapters{max-height:60dvh;overflow:auto;padding:4px 14px 8px 4px;line-height:1.6;overflow-wrap:anywhere}
+#chapters h2{margin:15px 0 8px}#chapters li{margin-bottom:9px}#chapters pre{white-space:pre-wrap;background:#edf4f5;padding:12px}
+.topicLink{font-weight:600;color:#056d66;border:0;padding:6px 0;margin:4px 0;background:transparent;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+label:has(>.fieldTip){position:relative}.fieldTip{display:none;position:absolute;z-index:4;left:0;bottom:calc(100% + 4px);width:min(285px,100%);background:#10293c;color:white;padding:10px;border-radius:8px;font-size:13px;line-height:1.4;font-weight:400;pointer-events:none;overflow-wrap:anywhere}
+#screen:not(.tipsOff) label:is(:focus-within,:hover)>.fieldTip{display:block}
+.mapping .fieldTip{bottom:auto;top:100%;width:min(220px,65vw)}.mapping:nth-last-child(-n+2) .fieldTip{bottom:100%;top:auto}
+#helpOpen{padding:8px 14px;background:#e0f5ef;color:#075855;border-color:#90d8c1}
+#addSite [hidden]{display:none}#addSite small{display:block;margin-top:6px;font-weight:400}#addSite .row{margin-top:18px}</style></head>
+<body><header><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="#7be4d0" stroke-width="2.4"><rect x="3" y="5" width="30" height="23" rx="5"/><path d="M11 33h14M9 21V11h17M16 21v-4h10"/></svg>Touchpanel Direct <small>Version 1.0.0 · SDK 29</small></div><div class="row"><button id="helpOpen" data-guide="" aria-haspopup="dialog">Help</button><button id="site">Choose processor</button></div></header>
+<nav aria-label="Setup steps"></nav><main><div id="notice" role="status"></div><div id="screen"></div></main>
+<footer>Local workspace &nbsp; · &nbsp; Platform commissioning &nbsp; · &nbsp; Windows x64 · SDK 29</footer>
+<dialog id="fieldGuide" aria-labelledby="guideTitle">
+<div class="guideBar"><strong id="guideTitle">Installer guide</strong><button type="button" id="guideClose" autofocus>Close</button></div>
+<select id="guideTopic" aria-label="Choose a help topic"></select>
+<article id="chapters" tabindex="0" aria-live="polite">
+<section id="start"><h2>Start here</h2>
+<p>Use one Touchpanel Direct platform per Home processor. Give each participating Home room one child. A child can serve several panels with different layouts. A room without a child continues to use Home as before.</p>
+<p><strong>How does a button reach Home?</strong> A panel sends a join over CIP. A custom button can trigger a room event that recalls a lighting scene or runs a sequence across the house. For a media example, someone presses Right. Its profile maps that input to Right. The active source determines which event the room child raises. A Home sequence targets the actual player. The platform reads room state and sends page and selection feedback to the other panels. Check each link separately if the picture and controls disagree.</p>
+<ol><li>For a new site, start with one room, one panel and one working Home action. A lighting scene is a useful first check. For media, confirm the route, audio endpoint and room off in Home. Make a current Home backup.</li>
+<li>Connect the commissioning PC, install the platform and assign the panel. Match the project and profile, then set up Home actions. Test a single button before mapping the rest.</li>
+<li>For an existing site, open the saved processor and inspect the version. Save a protected copy before rebuilding a platform.</li></ol>
+<p><strong>Work offline</strong> opens the editor without a processor. It can save designs, profiles and plans. A plan is a change record. Live assignments need a processor connection and confirmation.</p></section>
+<section id="connect"><h2>Prepare the PC and processor</h2>
+<p>Use Windows x64 with ASP.NET Core Runtime 10 x64 or the Mac app with its bundled runtime. Use a current default browser and compatible Home processor. See docs/GettingStarted.md in the extracted kit for Mac console setup and Keychain access. The production release uses SDK 29 and does not require Early Access. Build 19 was tested on MC4-R with released Home 4.012.0194 for lighting and Early Access 4.013.0179 for media. Use the matching Configure Pro for each site. Check equipment driver requirements separately. For supported wired panels allow SSH and SFTP from this computer. No Toolbox installation is needed for these transfers. Create and compile projects in VT Pro-e.</p>
+<ol><li>Extract the whole kit to a local folder. Check the SHA-256 list. Keep the driver package beside the installer executable. Use the same signed-in account throughout the job.</li>
+<li>On Mac use the native DevTools console in Terminal. Replace .\CrestronHomeDevTools.Console.exe below with ./CrestronHomeDevTools.Console and enter the absolute Mac store path in JSON. On Windows use the console from <a href="https://github.com/oznetmaster/CrestronHomeDevTools/releases/tag/v1.37.0" target="_blank" rel="noopener noreferrer">DevTools 1.37.0</a> to prepare a private store if needed. Run the following in its folder. Skip creation if a store exists. Choose a distinct entry name for each processor.</li></ol>
+<pre>.\CrestronHomeDevTools.Console.exe credentials create
+.\CrestronHomeDevTools.Console.exe credentials configure --name house --kind Processor</pre>
+<p>Enter the administrator login privately. Verify the HTTPS certificate and SSH fingerprints independently with the site administrator. Save a private bindings JSON file like this, replacing the example path and entry name. Use doubled backslashes in JSON paths.</p>
+<pre>{"storeDirectory":"C:\\Users\\Dealer\\AppData\\Local\\CrestronHomeDevTools\\PrivateStore","processor":"house"}</pre>
+<ol start="3"><li>Start Touchpanel Direct and select <b>Add processor</b>. Enter a label and the exact address saved in DevTools. Paste the full path to the private bindings JSON from Explorer or Finder. Windows also accepts encrypted .setup snapshots. Enter file paths only. Keep passwords and weather keys out of the form.</li>
+<li>Keep <b>Read only</b> for inspection. For commissioning, select <b>Enable commissioning</b> and provide the existing weather key file path or confirm the site has no weather. Save, then select the new processor to read Home. Duplicate addresses preserve the form so you can correct the address or cancel and use the saved entry. No restart is needed.</li></ol>
+<p>On Mac look in ~/Library/Application Support/TouchpanelDirect/Processors.json. On Windows entries live in <code>%LOCALAPPDATA%\TouchpanelDirect\Processors.json</code>. Close the installer and back up this file before editing an existing entry. To set local time before the first assignment, add <code>"UtcMinutes": 60</code> for UTC+1, using the actual offset. For weather add both numeric <code>Latitude</code> and <code>Longitude</code>. Protect this file and the local wizard URL.</p></section>
+<section id="install"><h2>Install and add rooms</h2>
+<p>Choose a maintenance window. Close other configuration sessions. Verify the address before each confirmation. A profile change can reconnect every panel on this platform.</p>
+<ol><li>In <b>Install Touchpanel Direct</b> choose an existing routed room. A newly created room starts without media wiring. Device selection events are optional hooks for Home programming. Select only devices that need them.</li>
+<li>Select <b>Review installation</b>. Check the room, event count, manufacturer Neil Colvin, version and import decision. Only reuse a catalogue entry if you know its origin. Home does not expose its bytes for a hash comparison.</li>
+<li>Confirm once. Refresh and find the parent with one child in the correct room. For <b>Awaiting placement</b>, check the saved room and complete its placement. Investigate duplicate or unmatched IDs before continuing.</li>
+<li>Use <b>Add room</b> for each additional room. Assign more panels to the existing child for a shared room. Use the installer to change the list of rooms. A child advertised by the platform becomes a room device when commissioned.</li></ol>
+<p>Choose <b>Assign panel</b> for a wired panel, Wi-Fi handheld or Go. Use <b>Assign TSR-302</b> for RF. Review the destination and confirm the assignment. After the project connects, refresh the inventory. Ready confirms sign-on. Verify routing and button programming separately.</p></section>
+<section id="network"><h2>Connect panels and gateways</h2>
+<p><b>Check the exact model.</b> Crestron Home-only residential touchpanels (-R models, including TSW-1070R) cannot run a custom VT Pro-e project and are incompatible with Touchpanel Direct. Keep them on the native Home interface. For Direct, check the full model number and confirm that the panel supports User Project mode before ordering or reusing it.</p>
+<p>Reserve client addresses. On a trusted network the processor accepts direct CIP on TCP <b>49483</b>. The remote IP address and two-digit hexadecimal IP ID must match the assignment. An IP ID identifies a connection on the processor. It is independent of the last octet of the address.</p>
+<ul><li><b>TSW or TSR-310</b> — use custom project mode, load the correct project and point the IP table at the Home processor, matching IP ID and CIP port. On a TSR-310 keep Wi-Fi connected and use a powered dock during transfer. A sleeping handset can show Waiting until it wakes.</li>
+<li><b>TSR-302</b> — pair each remote on the external gateway first. Set the gateway master entry to the processor on 49483. Choose the gateway or enter its LAN address and IP ID. Check only the RF IDs that share this profile. An RF ID must be unique on that gateway. Gateway online confirms the gateway connection only. Wake and check every remote.</li>
+<li><b>Multiple gateways</b> — use a distinct IP ID and address per gateway. Reusing an RF ID across gateways has been exercised in simulation only. Verify isolation at the site. Sharing a gateway with native Home and using an internal MC4-R radio remain unverified.</li></ul>
+<p>CIP and asset HTTP are unencrypted. Restrict them to the trusted LAN. Keep public port forwarding disabled. For remote access use an approved private network path and verify client addressing. Remote access has not been qualified in this build.</p></section>
+<section id="sources"><h2>Match sources and pages</h2>
+<p>Start from the room profile or the closest layout. A profile defines how a project behaves. It does not contain the screen artwork. Open the editable VTP to find candidate joins. Check each in VT Pro-e, including hard buttons and Smart Graphics objects.</p>
+<ol><li>Choose the Home room. Use the exact routed source name, including spaces. Use <b>Other source…</b> for shared equipment missing from the suggestions. The primary source is slot 1. Keep the same source in each slot on all panels in that room.</li>
+<li>Add each extra source. Give independently controlled sources different <b>source control sets</b>. A set is a group of room events such as Right, Play and Back. Use sets 1–32. Disabled suppresses that source’s routed commands. Preserve set numbers when editing existing programming.</li>
+<li>Set <b>Main page join</b> for the source menu. Set a separate <b>Page join</b> per source and a <b>Feedback join</b> for its selected button. Enter numbers without a D prefix here. Leave unused optional fields empty. Reserve 17229, 17230 and 17547 for the system.</li>
+<li>For a list selector, enter the Smart Object ID and its one-based item numbers. For a secondary controls-only page, give it a page join and enabled control set. Opening that page leaves the room route and other panels unchanged.</li></ol>
+<p>For example, in a two-player room, Player A uses set 1, page 101 and feedback 201. Player B uses set 2, page 102 and feedback 202. The same Right input now selects different room events according to the active player. Bind both events in Home.</p></section>
+<section id="house"><h2>Program whole-house controls</h2>
+<p>Design around the people who use the house. A hallway screen can offer <b>Arrive</b> and <b>Leave</b>. A bedside remote can offer <b>Reading</b> and <b>Good night</b>. The buttons can run different Home programming in different rooms, even when both projects use the same joins.</p>
+<ol><li>In Home, prepare the lighting scene or shade actions. Test them independently. Confirm what the installed devices actually allow.</li>
+<li>In the hallway VTP, place a momentary button labelled Arrive on digital join 401. In <b>Map the controls</b> enter <code>D401</code>, choose <b>Custom1</b> on press, leave release empty and choose <b>Always</b>. Use D402 and Custom2 for Leave. Never reuse a custom event for a different purpose on another panel in that same room.</li>
+<li>For a control-only installation the editor still requires a primary source name. Use a descriptive label such as House controls, disable its source control set and remove all media, source selection and power bindings from the starter layout. Keep only the intended custom bindings. Choose <b>Other source…</b> when entering a label manually.</li>
+<li>Apply the profile to the correct room. Choose <b>Configure Pro events → Use Advanced</b>. In Configure Pro select that room’s <b>Touchpanel Direct Room</b> device and its Custom1 event (<code>controlCustom1</code>). Add the desired Home actions, for example recall the entrance lights and open the hall shades. Program Custom2 separately. Check each existing step before saving.</li>
+<li>With media off, press Arrive once. Verify the intended lights and shades, confirm no TV starts, then check the second room. After saving, switching back to Basic retains programmed events.</li></ol>
+<p>The eight custom events, Custom1 through Custom8, are shared within each room. A Home sequence can reach equipment elsewhere if Home permits it. Document the scope on the button. Custom inputs are triggers. A button press alone does not confirm that a light changed, provide a thermostat readout or create two-way shade feedback.</p></section>
+<section id="buttons"><h2>Map buttons and joins</h2>
+<p>Start with the join list from the actual project. A join carries a value between the screen and the processor. One physical action should normally send one command. Remove unused starter bindings.</p>
+<ul><li><code>D217</code> means digital input 217, <code>K1</code> means a physical key, and <code>S1002.2</code> means Smart Object 1002, item 2. Check physical keys against the model. Enter one unique input per row.</li>
+<li><b>On press</b> sends the initial action. Leave <b>On release</b> empty for a single action. Use the matching pressed and released pair for a hold function such as volume. Test a short tap first.</li>
+<li><b>Always</b> permits a button while the room is off. Use it for scenes and source selection. <b>Source active</b> limits player keys to an active source page. Main shows the menu. Power off operates the room.</li>
+<li>For example, with the source page visible, map D301 to Right with Source active. Set up the Right event separately for each player. Test that the other player ignores it.</li></ul>
+<p>Review <b>1–256</b> input bindings per profile. Keep the JSON within 16,384 characters. A project scan suggests joins only. Confirm the direction, item and press behaviour against VT Pro-e.</p></section>
+<section id="actions"><h2>Bind and protect Home programming</h2>
+<p>Room events are the link to Home automation. <b>Basic</b> lists mapped navigation, transport essentials, volume and mute. <b>Advanced</b> includes all mapped controls, including custom buttons. Both keep programmed events visible. Readiness and device selection remain available. Changing visibility does not repair programming.</p>
+<ol><li>Expand <b>Set up Home actions</b>. Choose the actual target for each source, including shared devices in other rooms. For volume and mute choose the device that controls sound. Choose Skip for a target you will handle manually.</li>
+<li>Choose <b>Preview actions</b>. Check the room, event, command and arguments. Clear unwanted checks. <b>Bind selected actions</b> writes only the selected empty events. Preview again to verify. Different programming is preserved. A shared conflict means two mappings disagree. Correct the control sets first.</li>
+<li>For an unmatched operation use Configure Pro if the device offers the desired action. Standard Home commands work with compatible third-party drivers. Enhanced feedback and app launch depend on capabilities exposed by the device or its driver.</li>
+<li>Use <b>Check and restore buttons</b>. After verifying the actual equipment, save selected originals on this computer. If a command later disappears or changes, review before choosing <b>Restore selected</b>. Recheck the result and any supplementary actions. Conditions and duplicates require manual review.</li></ol>
+<p>Configure Pro can still change or remove these commands. Keep the reference PC available. If an operation is interrupted, check the affected events before repeating it.</p></section>
+<section id="deploy"><h2>Load or replace a project</h2>
+<p>Keep the editable <b>VTP</b>, the compiled <b>VTZ</b> and the profile JSON together for each revision. A profile edit cannot transfer a screen design. Use manual Toolbox transfer for handhelds and panels outside the integrated workflow.</p>
+<ol><li>For a TSW-760 or TSW-560P choose User Project on the panel. The panel must accept a username and password over SSH and SFTP. An open CTP console alone is insufficient. If panel authentication is disabled, arrange an authorised login or load the project manually. The installer never changes panel authentication or falls back to FTP.</li>
+<li>Verify the panel’s SSH host key independently. In the same DevTools store as the processor, run <code>CrestronHomeDevTools.Console.exe credentials configure --kind CrestronDevice --name hall-panel</code> using a unique name, the panel’s IP address, login, SSH port and SHA-256 fingerprint. In Deploy VT Pro-e project enter only the saved entry name. Leave it blank to use the CrestronDevice name in your bindings. Check the address and fingerprint if access fails. Never substitute the processor entry. Save the installed VTZ and record its IP table. Confirm the serial number or hardware ID at the site.</li>
+<li>In the assigned room open <b>Deploy VT Pro-e project</b>. Check IP ID and address. Select the compiled VTZ up to 64 MiB. Choose first installation only for a genuinely blank panel. Setup mode alone cannot establish this.</li>
+<li>For a replacement supply the exact running VTZ under <b>Current project for rollback</b>. Choose <b>Check panel and files</b>. On a blank panel the installer can set CIP 49483 and add the master to an empty table. Stop on unexpected entries.</li>
+<li>Review and confirm within 15 minutes. Keep power and the network stable through any restart. Check readback, Ready, layout orientation, buttons and feedback.</li></ol>
+<p>Each review saves plain files under <code>%LOCALAPPDATA%\TouchpanelDirect\PanelProjects</code>. Protect this folder. To reverse a successful replacement, use <code>previous.vtz</code> as incoming and <code>incoming.vtz</code> as current. If a transfer fails, inspect the active project and any pending VTZ in <code>/display</code> before retrying. Restore the known working package manually if disconnected.</p></section>
+<section id="extras"><h2>Go, icons and optional feedback</h2>
+<p><b>Crestron Go-Tablet on iPad.</b> Compile for the target app and its licensed project limits. In <b>Go projects and app icons</b> stage both <code>Example_Manifest.xml</code> and <code>Example.zip</code>. The iPad initiates both connections. Reserve its Wi-Fi IPv4 address in DHCP. Assign Go using that client address, the matching hexadecimal IP ID and project name <code>Example</code>. Use the processor host, CIP 49483, HTTP 49484, SSL off and Use Local Project off on the trusted LAN. Check that the page opens and feedback changes. Open Go again after the iPad sleeps and confirm Ready. If the address changes, update the assignment. Use a fresh base name for changed bytes.</p>
+<p>For app grids, stage PNG files with 12 lowercase hexadecimal characters before the extension. Use the matching keys in the profile. Assigned clients obtain icons on TCP 49482. Check each app ID against its player. App events are shared per room. Plan up to 72, with no overlap between different apps.</p>
+<p><b>Feedback and app grids</b> imports selected parts of a version 1 profile. Match serial text, progress and visibility joins to the compiled project. Compatible senders on the processor provide playback on loopback UDP 49485 and control availability on 49490. Without them the related fields may stay blank. For a warning, draw a red overlay and set its digital visibility join under <b>Controls offline join</b>. A warning describes command availability. A picture can still be visible.</p></section>
+<section id="review"><h2>Review and verify changes</h2>
+<p>Read the processor, room, child, IP ID, address and affected profiles aloud against your worksheet. Check the source list and any warnings. Verify the site has a known working backup. Close other configuration sessions.</p>
+<ul><li><b>Save profile</b> keeps editable JSON. <b>Export plan</b> creates a record for review. Exporting alone does not change the processor.</li>
+<li><b>Assign panel</b> adds a connection. <b>Apply profile</b> updates the selected assignment. Both can interrupt other panel sessions briefly. Project files and Home action programming are separate.</li>
+<li>Refresh after a write. Confirm all expected child IDs and panels, then exercise the equipment with the customer’s permission. A green profile check does not test physical behaviour.</li>
+<li>To undo a profile edit, retain the previous JSON and restore the original assignments on the same panel. Review the Home targets again. Avoid removing an assignment just to fix a join.</li></ul></section>
+<section id="move"><h2>Back up and restore the platform</h2>
+<p>Schedule downtime. Take a full Home backup and save your packages, panel projects, site settings, gateway configuration and optional assets separately. A protected installer copy holds assignments, profiles and supported Home sequences. Recovery needs the same signed-in account, computer, processor address and certificate.</p>
+<ol><li>Choose <b>Platform backup and restore → Save backup</b>. Record the archive ID. Verify room, endpoint and programming counts and targets before removing anything. Stop for unsupported actions, missing equipment or unaccounted references.</li>
+<li>For a rebuild, remove only the reviewed children and their platform. Keep Home rooms, equipment and wiring. Refresh the inventory, select the saved copy and use <b>Fill first room</b>. Verify the original room before installing.</li>
+<li>Choose the same record and <b>Review restore</b>. Review any proposed omission across all rooms. Only missing, unprogrammed selection events qualify. Confirm and wait for readback. A matching sequence is skipped on retry. Investigate any conflict.</li>
+<li>Reinstate separate assets. Compare every sequence and target, check references to changed IDs, then verify actual equipment, panel feedback, room isolation and room off. Save a fresh backup after acceptance.</li></ol>
+<p><strong>If interrupted</strong> refresh first. Check Home for a partially placed child or incomplete sequence before retrying. There is no automatic rollback. Keep the full Home backup available. Reinstalling a driver alone cannot restore programming. See <code>docs/PlatformTransition.md</code>.</p></section>
+<section id="simpl"><h2>Move from SIMPL to Home</h2>
+<p>Start with one room. Keep its original program, panel projects, IP tables and a tested route back. Copy <code>docs/examples/SimplMapping.csv</code> and use <code>docs/SimplToHome.md</code> to plan the move.</p>
+<ol><li>Trace each press, hold and release through SIMPL to its real target. Record room, source, Smart Object ID or hard key, feedback direction and expected result. Mark page flips handled inside the panel.</li>
+<li>Build the equipment and actions in Home first. Check the editable .vtp suggestions against VT Pro-e. A join number cannot tell you which scene to recall or when feedback should change.</li>
+<li>For an Arrive button on D401, map the press to <b>Custom1</b> with <b>Always</b> and no release. Program Custom1 on the room child in Configure Pro. Test with a single dimmer at 25% before adding the full scene.</li>
+<li>Transfer control to one system at a time. Verify the physical result, feedback after a change from Home, other rooms and reconnects. If a target is wrong or a critical action is missing, disconnect the new path and restore the original project, master and control ownership.</li></ol></section>
+<section id="design"><h2>Plan a whole house</h2>
+<p>Build a room inventory before touching live programming. Choose existing Home rooms or add manual entries offline. Give each layout a name, record the panel model, address and ID, and list the equipment actually used in that room. A shared equipment rack can serve several rooms. Check the target room and ID even if the screen labels match.</p>
+<p>Keep a room worksheet with button label, join, event, target, sequence, expected result and fallback. For example, the same bedside button can recall a different reading scene in each bedroom. Use the same event for the same purpose across panels in a room. Record every multi-room action explicitly.</p>
+<p>Save the design for the matching processor. A design checks inventory and ID conflicts. It does not clone programming, create routes or prove capacity. Commission and validate one room first. Add rooms in groups and monitor reconnects, response time and memory under normal use.</p></section>
+<section id="support"><h2>Troubleshoot and hand over</h2>
+<p><b>Mute during startup</b> — Press once. On unmuted feedback the room raises the programmed Mute event once, including extra actions. If mute is still unconfirmed, subsequent requests mute the Home room directly. Check that the programmed audio target matches the Home room. Muted feedback from standby can delay or suppress the event. During startup, up to eight recovery requests can follow the initial event. Recovery ends on confirmation or at most 30 seconds after selection. An earlier unmute may be overridden.</p>
+<p><b>Missed or repeated press</b> — In Configure Pro, open the Touchpanel Direct platform settings. Turn on <b>Enable diagnostic logging</b> and save. Press the button once, wait a second, then choose <b>Open from Home → Refresh</b> here and expand <b>Recent inputs</b> on that remote. Check the gateway IP ID as well as the RF ID. A numbered control event confirms dispatch to Home. Check the binding and device feedback separately.</p>
+<p>History is off by default. Leave Home’s separate <b>Enable Logging</b> switch off for routine button checks. When enabled, Home can log connection details and copies of recent inputs, including earlier presses. Turn platform diagnostics off after diagnosis to clear all rooms, then refresh this screen. Previously written Home logs are retained.</p>
+<ul><li><b>Processor missing or read-only</b> — check the saved host and current user, certificate, bindings, commissioning choice and exact installer version. Verify any changed identity independently. Do not bypass a trust mismatch.</li>
+<li><b>Waiting</b> — check power, LAN, address reservation, project mode, IP table, IP ID and CIP port. Look for a second client using the same ID. For RF, confirm pairing and wake the remote. For Go, check project name, assigned address and both downloaded files.</li>
+<li><b>Screen responds but equipment does not</b> — trace the input join, When condition, source set, room event, sequence, target and target availability. Test the same action in Home. A selected source does not confirm the display input or actual power.</li>
+<li><b>Wrong screen or warning</b> — check source spelling, page joins and the project revision. Check whether the page is controls-only. For a red overlay, check the control driver and its network or cloud dependencies before changing routes.</li>
+<li><b>Interrupted change</b> — save the time, action and record ID. Refresh and compare current state before retrying. Keep <code>%LOCALAPPDATA%\TouchpanelDirect\Commissioning</code> and the original PC secure. Do not share raw archives, tokens or private projects in a public issue.</li></ul>
+<p>Hand over the tested versions, button worksheet, compiled and editable projects, profile copies, backup location, recovery owner and known limits. Test with the owner from each room. Include a scene with media off, hold and release, a second panel, reconnect and a check that unrelated rooms remain unchanged.</p></section>
+</article>
+</dialog>
+<script>
+'use strict';
+const templates={"302":{"Version":1,"Name":"TSR-302 media","MainJoin":215,"StatusJoin":0,"SelectorId":1002,"SelectedItem":2,"InactiveWidget":888,"Bindings":[{"Input":"D217","Press":"Main"},{"Input":"S1002.2","Press":"SelectSource"},{"Input":"K1","Press":"TogglePower"},{"Input":"K2","Press":"Main"},{"Input":"K3","Press":"Menu","When":"Active"},{"Input":"K4","Press":"Guide","When":"Active"},{"Input":"K6","Press":"VolumeUpPressed","Release":"VolumeUpReleased"},{"Input":"K7","Press":"VolumeDownPressed","Release":"VolumeDownReleased"},{"Input":"K8","Press":"Up","When":"Active"},{"Input":"K9","Press":"Down","When":"Active"},{"Input":"K10","Press":"Left","When":"Active"},{"Input":"K11","Press":"Right","When":"Active"},{"Input":"K12","Press":"Select","When":"Active"},{"Input":"K15","Press":"Mute"},{"Input":"K16","Press":"Exit","When":"Active"},{"Input":"K18","Press":"Play","When":"Active"},{"Input":"K19","Press":"Pause","When":"Active"},{"Input":"K38","Press":"Enter","When":"Active"},{"Input":"K39","Press":"Custom1"},{"Input":"K40","Press":"Custom2"},{"Input":"K41","Press":"Custom3"},{"Input":"K42","Press":"Custom4"},{"Input":"K17","Press":"Last","When":"Active"},{"Input":"S1002.3","Press":"Route.2"},{"Input":"S1002.5","Press":"Route.3"},{"Input":"K5","Press":"Info","When":"Active"},{"Input":"K13","Press":"ChannelUp","When":"Active"},{"Input":"K14","Press":"ChannelDown","When":"Active"},{"Input":"K20","Press":"Rewind","When":"Active"},{"Input":"K21","Press":"FastForward","When":"Active"},{"Input":"K22","Press":"SkipBack","When":"Active"},{"Input":"K23","Press":"SkipForward","When":"Active"},{"Input":"K24","Press":"Stop","When":"Active"},{"Input":"K25","Press":"Record","When":"Active"},{"Input":"D286","Press":"Text","When":"Active"},{"Input":"D287","Press":"Search","When":"Active"},{"Input":"K27","Press":"Digit1","When":"Active"},{"Input":"K28","Press":"Digit2","When":"Active"},{"Input":"K29","Press":"Digit3","When":"Active"},{"Input":"K30","Press":"Digit4","When":"Active"},{"Input":"K31","Press":"Digit5","When":"Active"},{"Input":"K32","Press":"Digit6","When":"Active"},{"Input":"K33","Press":"Digit7","When":"Active"},{"Input":"K34","Press":"Digit8","When":"Active"},{"Input":"K35","Press":"Digit9","When":"Active"},{"Input":"K36","Press":"Digit0","When":"Active"},{"Input":"D480","Press":"Local.AppSwitcher","When":"Active"},{"Input":"D481","Press":"Local.ControlCenter","When":"Active"}],"VolumeRepeat":true,"Sources":[{"Slot":1,"Bank":1,"Controls":[{"Action":"Last","Target":"Back"},{"Action":"Exit","Target":"Back"},{"Action":"Enter","Target":"Select"},{"Action":"Local.AppSwitcher","Target":"Custom7"},{"Action":"Local.ControlCenter","Target":"Custom8"}],"PageJoin":221},{"Slot":2,"Name":"Fetch","Item":3,"Bank":2,"Controls":[{"Action":"SkipBack","Target":"Ignore"},{"Action":"SkipForward","Target":"Ignore"},{"Action":"Last","Target":"Back"},{"Action":"Custom1","Target":"Red"},{"Action":"Custom2","Target":"Green"},{"Action":"Custom3","Target":"Yellow"},{"Action":"Custom4","Target":"Blue"}],"PageJoin":222},{"Slot":3,"Name":"Roku","Item":5,"Bank":3,"Controls":[{"Action":"SkipForward","Target":"Ignore"},{"Action":"Last","Target":"Back"},{"Action":"Enter","Target":"Select"}],"PageJoin":223}],"Outputs":[{"Field":"Weather.Icon","Join":"A1","Modes":"01d=1,01n=33,02d=2,02n=34,03d=5,03n=35,04d=3,04n=52,09d=12,09n=47,10d=27,10n=47,11d=25,11n=48,13d=10,13n=45,50d=18,50n=42,*=22","Missing":"22"},{"Field":"Weather.TemperatureC","Join":"A2"},{"Field":"Weather.Description","Join":"S3","Limit":22,"Missing":"Unavailable"},{"Field":"Weather.Day","Join":"S4"},{"Field":"Weather.Humidity","Join":"S6","Suffix":"%"},{"Field":"Weather.WindMps","Join":"S7","Scale":3.6,"Suffix":" KPH"}]},"310":{"Version":1,"Name":"TSR-310 media","MainJoin":215,"StatusJoin":0,"SelectorId":1002,"SelectedItem":1,"InactiveWidget":888,"Bindings":[{"Input":"D217","Press":"Main"},{"Input":"S1002.2","Press":"SelectSource"},{"Input":"K1","Press":"TogglePower"},{"Input":"K2","Press":"Main"},{"Input":"K3","Press":"Menu","When":"Active"},{"Input":"K4","Press":"Guide","When":"Active"},{"Input":"K6","Press":"VolumeUpPressed","Release":"VolumeUpReleased"},{"Input":"K7","Press":"VolumeDownPressed","Release":"VolumeDownReleased"},{"Input":"K8","Press":"Up","When":"Active"},{"Input":"K9","Press":"Down","When":"Active"},{"Input":"K10","Press":"Left","When":"Active"},{"Input":"K11","Press":"Right","When":"Active"},{"Input":"K12","Press":"Select","When":"Active"},{"Input":"K15","Press":"Mute"},{"Input":"K16","Press":"Exit","When":"Active"},{"Input":"K18","Press":"Play","When":"Active"},{"Input":"K19","Press":"Pause","When":"Active"},{"Input":"K38","Press":"Enter","When":"Active"},{"Input":"K39","Press":"Custom1"},{"Input":"K40","Press":"Custom2"},{"Input":"K41","Press":"Custom3"},{"Input":"K42","Press":"Custom4"},{"Input":"K17","Press":"Last","When":"Active"},{"Input":"S1002.3","Press":"Route.2"},{"Input":"S1002.5","Press":"Route.3"},{"Input":"K5","Press":"Info","When":"Active"},{"Input":"K13","Press":"ChannelUp","When":"Active"},{"Input":"K14","Press":"ChannelDown","When":"Active"},{"Input":"K20","Press":"Rewind","When":"Active"},{"Input":"K21","Press":"FastForward","When":"Active"},{"Input":"K22","Press":"SkipBack","When":"Active"},{"Input":"K23","Press":"SkipForward","When":"Active"},{"Input":"K24","Press":"Stop","When":"Active"},{"Input":"K25","Press":"Record","When":"Active"},{"Input":"D286","Press":"Text","When":"Active"},{"Input":"D287","Press":"Search","When":"Active"},{"Input":"K27","Press":"Digit1","When":"Active"},{"Input":"K28","Press":"Digit2","When":"Active"},{"Input":"K29","Press":"Digit3","When":"Active"},{"Input":"K30","Press":"Digit4","When":"Active"},{"Input":"K31","Press":"Digit5","When":"Active"},{"Input":"K32","Press":"Digit6","When":"Active"},{"Input":"K33","Press":"Digit7","When":"Active"},{"Input":"K34","Press":"Digit8","When":"Active"},{"Input":"K35","Press":"Digit9","When":"Active"},{"Input":"K36","Press":"Digit0","When":"Active"},{"Input":"D480","Press":"Local.AppSwitcher","When":"Active"},{"Input":"D481","Press":"Local.ControlCenter","When":"Active"},{"Input":"D500","Press":"Local.FetchPad0","When":"Active"},{"Input":"D501","Press":"Local.FetchPad1","When":"Active"},{"Input":"D502","Press":"Local.FetchPad2","When":"Active"},{"Input":"D503","Press":"Local.FetchPad3","When":"Active"},{"Input":"D504","Press":"Local.FetchPad4","When":"Active"},{"Input":"D505","Press":"Local.FetchPad5","When":"Active"},{"Input":"D506","Press":"Local.FetchPad6","When":"Active"},{"Input":"D507","Press":"Local.FetchPad7","When":"Active"},{"Input":"D508","Press":"Local.FetchPad8","When":"Active"},{"Input":"D509","Press":"Local.FetchPad9","When":"Active"},{"Input":"D510","Press":"Local.FetchPad10","When":"Active"},{"Input":"D511","Press":"Local.FetchPad11","When":"Active"}],"VolumeRepeat":true,"Sources":[{"Slot":1,"Bank":1,"Controls":[{"Action":"Last","Target":"Back"},{"Action":"Exit","Target":"Back"},{"Action":"Enter","Target":"Select"},{"Action":"Local.AppSwitcher","Target":"Custom7"},{"Action":"Local.ControlCenter","Target":"Custom8"}],"PageJoin":221},{"Slot":2,"Name":"Fetch","Item":2,"Bank":2,"Controls":[{"Action":"SkipBack","Target":"Ignore"},{"Action":"SkipForward","Target":"Ignore"},{"Action":"Last","Target":"Back"},{"Action":"Custom1","Target":"Red"},{"Action":"Custom2","Target":"Green"},{"Action":"Custom3","Target":"Yellow"},{"Action":"Custom4","Target":"Blue"},{"Action":"Local.FetchPad0","Target":"Digit0"},{"Action":"Local.FetchPad1","Target":"Digit1"},{"Action":"Local.FetchPad2","Target":"Digit2"},{"Action":"Local.FetchPad3","Target":"Digit3"},{"Action":"Local.FetchPad4","Target":"Digit4"},{"Action":"Local.FetchPad5","Target":"Digit5"},{"Action":"Local.FetchPad6","Target":"Digit6"},{"Action":"Local.FetchPad7","Target":"Digit7"},{"Action":"Local.FetchPad8","Target":"Digit8"},{"Action":"Local.FetchPad9","Target":"Digit9"},{"Action":"Local.FetchPad10","Target":"Back"},{"Action":"Local.FetchPad11","Target":"Enter"}],"PageJoin":222},{"Slot":3,"Name":"Roku","Item":4,"Bank":3,"Controls":[{"Action":"SkipForward","Target":"Ignore"},{"Action":"Last","Target":"Back"},{"Action":"Enter","Target":"Select"}],"PageJoin":223}],"Outputs":[{"Field":"Weather.Icon","Join":"A1","Modes":"01d=1,01n=33,02d=2,02n=34,03d=5,03n=35,04d=3,04n=52,09d=12,09n=47,10d=27,10n=47,11d=25,11n=48,13d=10,13n=45,50d=18,50n=42,*=22","Missing":"22"},{"Field":"Weather.TemperatureC","Join":"A2"},{"Field":"Weather.Description","Join":"S3","Limit":22,"Missing":"Unavailable"},{"Field":"Weather.Day","Join":"S4"},{"Field":"Weather.Humidity","Join":"S6","Suffix":"%"},{"Field":"Weather.WindMps","Join":"S7","Scale":3.6,"Suffix":" KPH"}]},"752":{"Version":1,"Name":"TSW-752 media","StatusJoin":1,"MainJoin":101,"Bindings":[{"Input":"D401","Press":"SelectSource"},{"Input":"D402","Press":"Route.2"},{"Input":"D403","Press":"Route.3"},{"Input":"D404","Press":"PowerOff"},{"Input":"D410","Press":"Play","When":"Active"},{"Input":"D411","Press":"Pause","When":"Active"},{"Input":"D412","Press":"Rewind","When":"Active"},{"Input":"D413","Press":"FastForward","When":"Active"},{"Input":"D420","Press":"Menu","When":"Active"},{"Input":"D422","Press":"Guide","When":"Active"},{"Input":"D426","Press":"Last","When":"Active"},{"Input":"D428","Press":"Exit","When":"Active"},{"Input":"D430","Press":"VolumeUpPressed","When":"Active","Release":"VolumeUpReleased"},{"Input":"D431","Press":"Mute","When":"Active"},{"Input":"D432","Press":"VolumeDownPressed","When":"Active","Release":"VolumeDownReleased"},{"Input":"K1","Press":"TogglePower"},{"Input":"K2","Press":"Main"},{"Input":"K4","Press":"VolumeUpPressed","When":"Active","Release":"VolumeUpReleased"},{"Input":"K5","Press":"VolumeDownPressed","When":"Active","Release":"VolumeDownReleased"},{"Input":"D461","Press":"Text","When":"Active"},{"Input":"D462","Press":"Search","When":"Active"},{"Input":"D463","Press":"ChannelUp","When":"Active"},{"Input":"D464","Press":"ChannelDown","When":"Active"},{"Input":"D465","Press":"Info","When":"Active"},{"Input":"D466","Press":"Stop","When":"Active"},{"Input":"D467","Press":"Record","When":"Active"},{"Input":"D470","Press":"Up","When":"Active"},{"Input":"D471","Press":"Down","When":"Active"},{"Input":"D472","Press":"Left","When":"Active"},{"Input":"D473","Press":"Right","When":"Active"},{"Input":"D474","Press":"Select","When":"Active"},{"Input":"D500","Press":"Digit0","When":"Active"},{"Input":"D501","Press":"Digit1","When":"Active"},{"Input":"D502","Press":"Digit2","When":"Active"},{"Input":"D503","Press":"Digit3","When":"Active"},{"Input":"D504","Press":"Digit4","When":"Active"},{"Input":"D505","Press":"Digit5","When":"Active"},{"Input":"D506","Press":"Digit6","When":"Active"},{"Input":"D507","Press":"Digit7","When":"Active"},{"Input":"D508","Press":"Digit8","When":"Active"},{"Input":"D509","Press":"Digit9","When":"Active"},{"Input":"D510","Press":"Last","When":"Active"},{"Input":"D511","Press":"Enter","When":"Active"},{"Input":"D480","Press":"Local.AppSwitcher","When":"Active"},{"Input":"D481","Press":"Local.ControlCenter","When":"Active"}],"VolumeRepeat":true,"Sources":[{"Slot":1,"Bank":1,"Controls":[{"Action":"Last","Target":"Back"},{"Action":"Exit","Target":"Back"},{"Action":"Enter","Target":"Select"},{"Action":"Rewind","Target":"SkipBack"},{"Action":"FastForward","Target":"SkipForward"},{"Action":"Local.AppSwitcher","Target":"Custom7"},{"Action":"Local.ControlCenter","Target":"Custom8"}],"FeedbackJoin":401,"PageJoin":221},{"Slot":2,"Name":"Fetch","Bank":2,"Controls":[{"Action":"SkipBack","Target":"Ignore"},{"Action":"SkipForward","Target":"Ignore"},{"Action":"Last","Target":"Back"},{"Action":"Custom1","Target":"Red"},{"Action":"Custom2","Target":"Green"},{"Action":"Custom3","Target":"Yellow"},{"Action":"Custom4","Target":"Blue"}],"FeedbackJoin":402,"PageJoin":222},{"Slot":3,"Name":"Roku","Bank":3,"Controls":[{"Action":"SkipForward","Target":"Ignore"},{"Action":"Last","Target":"Back"},{"Action":"Enter","Target":"Select"}],"FeedbackJoin":403,"PageJoin":223}],"Outputs":[{"Field":"Weather.TemperatureC","Join":"S2","Suffix":" C","Missing":"--"},{"Field":"Weather.Description","Join":"S3","Limit":22,"Missing":"Thornlie"}]}}, actions=["Main", "TogglePower", "SelectSource", "PowerOff", "Last", "Exit", "Up", "Down", "Left", "Right", "Select", "Menu", "Guide", "Back", "Play", "Pause", "VolumeUpPressed", "VolumeUpReleased", "VolumeDownPressed", "VolumeDownReleased", "Mute", "Info", "ChannelUp", "ChannelDown", "Rewind", "FastForward", "Stop", "Record", "Enter", "Red", "Green", "Yellow", "Blue", "Text", "Search", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "SkipBack", "SkipForward", "Custom1", "Custom2", "Custom3", "Custom4", "Custom5", "Custom6", "Custom7", "Custom8"];
+function readProject(bytes){
+ const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const u=i=>dv.getUint32(i,true),s=i=>dv.getUint16(i,true);
+ if(u(0)!==0xe011cfd0||u(4)!==0xe11ab1a1||![9,12].includes(s(30))||s(32)!==6)throw Error("Select a VT Pro-e compound project");
+ const size=2**s(30),count=Math.ceil(bytes.length/size)-1,END=0xfffffffe;
+ function sector(n){if(!Number.isInteger(n)||n<0||n>=count)throw Error("Invalid project sector");return size*(n+1)}
+ let fat=[],mini=[],ids=[];
+ function entries(a,b,n){for(let i=0;i<n;i++)a.push(u(b+4*i))}
+ entries(ids,76,109);
+ let cursor=u(68),limit=Math.ceil(count/(size/4));
+ if(u(72)>limit||u(44)>limit+2)throw Error("Oversized allocation table");
+ for(let i=0;i<u(72);i++){let start=sector(cursor);entries(ids,start,size/4-1);cursor=u(start+size-4)}
+ for(let id of ids.slice(0,u(44)))entries(fat,sector(id),size/4);
+ function chain(n,table,max){
+  const result=[],seen=new Set();
+  while(n!==END&&result.length<max){if(n>=table.length||seen.has(n))throw Error("Invalid project chain");seen.add(n);result.push(n);n=table[n]}
+  return result;
+ }
+ for(let id of chain(u(60),fat,Math.min(count,u(64))))entries(mini,sector(id),size/4);
+ let files=[],dec=new TextDecoder("utf-16le");
+ for(let id of chain(u(48),fat,count)){
+  let start=sector(id);
+  for(let i=start;i<start+size;i+=128){
+   if(![2,5].includes(bytes[i+66])||s(i+64)>64||s(i+64)<2)continue;
+   let name=dec.decode(bytes.subarray(i,i+s(i+64)-2));
+   files.push({name,start:u(i+116),length:u(i+120),root:bytes[i+66]===5});
+  }
+ }
+ const root=files.find(f=>f.root);
+ if(!root)throw Error("Project directory missing");
+ const heap=chain(root.start,fat,Math.ceil(root.length/size));
+ function read(f){
+  const small=f.length<u(56),chunk=small?64:size;
+  if(f.length>Math.min(bytes.length,48*1024*1024))throw Error("Stream too large");
+  let out=new Uint8Array(f.length),pos=0;
+  for(let id of chain(f.start,small?mini:fat,Math.ceil(f.length/chunk))){
+   const at=small?sector(heap[Math.floor(id*64/size)])+id*64%size:sector(id);
+   if(at+Math.min(chunk,out.length-pos)>bytes.length)throw Error('Truncated sector');
+   out.set(bytes.subarray(at,at+Math.min(chunk,out.length-pos)),pos);pos+=chunk;
+  }
+  if(pos<f.length)throw Error("Truncated project stream");
+  return out;
+ }
+ return {files,read};
+}
+function scanVT(bytes){
+ const p=readProject(bytes),f=p.files.find(x=>x.name==="Contents");
+ if(!f)throw Error("This VT Pro-e format has no Contents stream.");
+ const body=p.read(f),t=new TextDecoder("windows-1252").decode(body);
+ const model=t.slice(0,120).match(/(?:TSR|TSW|TST|TS|TPS|MTX|TSS)-[A-Z0-9-]+/)?.[0]||"Unidentified panel";
+ const list=new Map();
+ function add(k,v){if(!list.has(k)&&list.size<2048)list.set(k,v)}
+ for(const m of t.matchAll(/(Press Digital Join|Visibility Digital Join|Mode Analog Join|Smart Object ID|Touch Feedback Analog Join|Feedback Analog Join|Feedback Serial Join|Feedback Digital Join)([\x01-\x05])(\d{1,5})([\x01-\x30])([A-Za-z]+Join)\x00/g)){
+  const [,label,n,j,len,key]=m;if(n.charCodeAt(0)!==j.length||len.charCodeAt(0)!==key.length||+j<1||+j>65535)continue;
+  const kind=key==="ControlJoin"?"Widget ":label.includes("Analog")?"A":label.includes("Serial")?"S":"D";
+  add(kind+j,label);
+ }
+ for(const m of t.matchAll(/<cip([sa])>(\d{1,5})\?([^<>\x00]{0,80})<\/cip\1>/gi))
+  if(+m[2]>0&&+m[2]<=65535)add(m[1].toUpperCase()+m[2],"Text â€¢ "+m[3]);
+ if(!list.size)throw Error("No supported joins found. You can still open an existing JSON profile.");
+ return {model,list,icons:new Set([...t.matchAll(/wx_\d{3}_200x200\.png/gi)].map(x=>x[0])).size};
+}
+
+const $=id=>document.getElementById(id),copy=v=>JSON.parse(JSON.stringify(v)),str=JSON.stringify;
+const key=location.hash.slice(1), live=location.protocol==='http:'&&!!key;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels=['Processor','Profile','Sources','Buttons','Review'];
+const svg=(type)=>'<span class="pic"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+({
+home:'<rect x="3" y="8" width="42" height="14" rx="3"/><rect x="3" y="26" width="42" height="14" rx="3"/><path d="M9 15h1m4 0h1m-6 18h1m4 0h1m13-18h10m-10 18h10"/>',
+file:'<path d="M8 5h20l11 11v26H8zM28 5v11h11M15 24h16M15 31h12"/>',
+new:'<rect x="5" y="5" width="38" height="38" rx="10"/><path d="M15 24h18m-9-9v18"/>',
+panel:'<rect x="2" y="9" width="44" height="30" rx="3"/><path d="M7 14h28v20H7zM40 17v2m0 5v2m0 5v1"/>',
+rf:'<rect x="14" y="2" width="20" height="44" rx="6"/><rect x="18" y="7" width="12" height="12" rx="1"/><circle cx="24" cy="27" r="5"/><path d="M20 37h1m6 0h1m-8 4h1m6 0h1"/>',
+wifi:'<rect x="14" y="2" width="20" height="44" rx="6"/><rect x="18" y="6" width="12" height="17" rx="1"/><circle cx="24" cy="32" r="6"/><path d="M20 41h8"/>'
+}[type]||'')+'</svg></span>';
+let sites=[],site=null,home=null,step=0,entries=[],entry=null,profile=null,base=null,vt=null,room={},device='302',busy=false,dirty=false,revision=0;
+const $screen=$('screen');
+function msg(t='',error=true){$('notice').innerHTML=t?'<div class="'+(error?'error':'note')+'">'+esc(t)+'</div>':'';if(t)scrollTo(0,0)}
+function card(icon,title,text,cmd,sel=false){return '<button class="choice '+(sel?'selected':'')+'" data-do="'+esc(cmd)+'">'+svg(icon)+'<strong>'+esc(title)+'</strong><small>'+esc(text)+'</small></button>'}
+function heading(t,d){return '<h1 tabindex="-1">'+esc(t)+'</h1><p>'+esc(d)+'</p><div class="row">'+
+ [['start','connect','house'],['install','move','actions','deploy','support'],['sources','network','house'],['buttons','house','actions','extras'],['review','support'],['design','house']][step].map(k=>'<button class="topicLink" data-guide="'+k+'" aria-haspopup="dialog">'+({start:'How it works',connect:'Connect a processor',house:'Whole-house scenes',install:'First installation',move:'Backup and restore',actions:'Home programming',deploy:'Panel projects',support:'Troubleshooting',sources:'Sources and joins',network:'Panel connections',buttons:'Example bindings',extras:'Feedback and Go',review:'Before you apply',design:'Planning help'})[k]+'</button>').join('')+'</div>'}
+function btn(t,c,cl=''){return '<button class="'+cl+'" data-do="'+esc(c)+'">'+esc(t)+'</button>'}
+// The same topic text is shipped in the printable, offline handbook.
+function setupHelp(){
+ const guide=$('fieldGuide'),menu=$('guideTopic'),chapters=$('chapters');
+ const sections=Array.from(chapters.children);
+ const defaultTopics=['start','install','sources','buttons','review','design'];
+ const topics=[
+  ['Install Touchpanel Direct','install'],['Back up and restore','move'],
+  ['Add room','install'],['Device selection events','actions'],['Check and restore','actions'],
+  ['Set up Home actions','actions'],['Configure Pro events','actions'],['Deploy VT','deploy'],
+  ['Go projects','extras'],['Advanced routing','sources'],['Feedback and app grids','extras'],
+  ['Remove assignment','review'],['Room and device','network'],['Check your joins','simpl']
+ ];
+ function showTopic(id){
+  const selected=sections.find(s=>s.id===id)||sections[0];
+  for(const s of sections)s.hidden=s!==selected;
+  menu.value=selected.id;
+  chapters.scrollTop=0;
+ }
+ for(const s of sections)menu.add(new Option(s.querySelector('h2').textContent,s.id));
+ menu.addEventListener('change',()=>showTopic(menu.value));
+ $('guideClose').addEventListener('click',()=>guide.close());
+ document.addEventListener('click',e=>{
+  const trigger=e.target.closest('[data-guide]');
+  if(!trigger)return;
+  showTopic(trigger.dataset.guide||defaultTopics[step]);
+  guide.showModal();
+ });
+ function describe(){
+  for(const h of $screen.querySelectorAll('details>summary,h3,h2')){
+   const pair=topics.find(([name])=>h.textContent.trim().startsWith(name));
+   if(!pair||h.nextElementSibling?.dataset.guide)continue;
+   const b=document.createElement('button');
+   b.type='button';b.dataset.guide=pair[1];b.className='topicLink';
+   b.textContent='Help with '+sections.find(s=>s.id===pair[1]).querySelector('h2').textContent.toLowerCase();
+   b.setAttribute('aria-haspopup','dialog');h.after(b);
+  }
+  for(const label of $screen.querySelectorAll('label')){
+   const input=label.querySelector('input,select');
+   if(!input||input.hasAttribute('aria-describedby'))continue;
+   const key=label.firstChild?.textContent.trim()||'';
+   const tip=label.title||input.title||fieldTips[key]||
+    (input.hasAttribute('data-slot')?'Choose the actual Home target for this set of commands. Use Skip to leave it unchanged.':'');
+   if(!tip)continue;
+   const hint=document.createElement('span');
+   hint.id='setupTip'+(++nextTip);hint.className='fieldTip';hint.textContent=tip;
+   label.removeAttribute('title');input.removeAttribute('title');
+   hint.setAttribute('role','tooltip');label.append(hint);
+   input.setAttribute('aria-describedby',hint.id);
+  }
+ }
+ let nextTip=0;
+ new MutationObserver(describe).observe($screen,{childList:true,subtree:true});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!guide.open)$screen.classList.add('tipsOff')
+ });
+ for(const event of ['focusin','pointerover'])$screen.addEventListener(event,e=>{
+  if(e.target.matches('input,select'))$screen.classList.remove('tipsOff')
+ });
+}
+const fieldTips={
+ 'First Home room':'The shared driver and first child are placed here. Use the original first room for a restore.',
+ 'Name for a new room':'Creates an empty Home room. Add equipment and routes separately.',
+ 'Choose a Home room':'All panels in this room share one child and its programmable events.',
+ 'Home room ID':'Use the numeric location ID in Home. This is separate from the panel IP ID.',
+ 'Room name':'Use a recognisable name from the customer’s room list.',
+ 'Profile name':'Give this join mapping a short, unique name for future servicing.',
+ 'Device':'Match the input device and project layout. Check the suggested joins before applying.',
+ 'Home source':'Match the source name Home uses for routing in this room.',
+ 'Source name':'Type the routed name exactly. For a custom-only profile use a descriptive label and omit route commands.',
+ 'Gateway IPv4 address':'Use the external gateway’s reserved LAN address. Pair each RF remote on the gateway first.',
+ 'IP address':'Use a stable LAN address for this endpoint.',
+ 'Go project name':'Enter the base name of the staged ZIP and manifest, without the extension.',
+ 'Project to install':'Choose a compiled VTZ for this exact model and orientation.',
+ 'Current project for rollback':'Select the exact installed VTZ. The installer compares the active files before replacement.',
+ 'Site files':'Choose the matching Go ZIP and manifest together, or the PNGs for the app grid.',
+ 'Screen label':'Enter the name the owner will see on this layout.',
+ 'Device name':'Match the real device and room. A screen label can be shared by different devices.',
+ 'Role':'Indicate what this device does in the room for planning.',
+ 'Model':'Select the physical device family for this layout. Home-only -R touchpanels cannot run Direct.'
+};
+if(typeof MutationObserver!=='undefined')setupHelp();
+
+function hintFor(title){
+ const tips={
+  'Main page join':'Digital join that opens the room’s main page.',
+  'Page join':'Digital join that opens this source when the room changes.',
+  'Feedback join':'Digital join that lights the selected source button.',
+  'Controls offline join':'Set the red overlay’s visibility join. Leave blank to disable the warning.',
+  'Panel address':'Enter the panel’s local IPv4 address. For Go, use the iPad’s reserved Wi-Fi address here and the processor address in the app.',
+  'Input':'Use a digital join from the VT Pro-e project or enter its hard button ID.',
+  'On press':'Command to send when the user presses the button.',
+  'On release':'Command to send when the user lets go. Leave empty for a single press.',
+  'Layout name':'Reuse a layout name to share a design across compatible panels.',
+  'Selector ID':'Smart Graphics object ID for the source selector.',
+  'Selector item':'Position of this source in the selector, starting at 1.'
+ };
+ return tips[title]?' title="'+esc(tips[title])+'"':''
+}
+function whenPicker(bind,value){
+ return '<fieldset style="border:0;padding:0;min-width:0"><legend>When</legend>'+
+ [['Always','Always','Allow this button even when the room is off.'],['Active','Source active','Only send when a source is selected.']].map(([v,n,h])=>
+ '<label class="row" title="'+h+'"><input style="width:auto" type="radio" name="'+esc(bind)+'" data-bind="'+esc(bind)+'" value="'+v+'" '+(v===value?'checked':'')+'>'+n+'</label>').join('')+'</fieldset>'
+}
+function field(title,value,bind,extra=''){return '<label'+hintFor(title)+'>'+esc(title)+'<input '+extra+' value="'+esc(value)+'" data-bind="'+esc(bind)+'"></label>'}
+function options(list,v){return list.map(x=>{let [k,n]=Array.isArray(x)?x:[x,x];return '<option value="'+esc(k)+'" '+(String(k)===String(v)?'selected':'')+'>'+esc(n)+'</option>'}).join('')}
+function select(title,list,v,bind){return '<label'+hintFor(title)+'>'+esc(title)+'<select data-bind="'+esc(bind)+'">'+options(list,v)+'</select></label>'}
+function file(t,k,ext){return '<label class="file">'+esc(t)+'<input type="file" data-file="'+k+'" accept="'+ext+'"></label>'}
+function foot(next='Continue'){return '<div class="foot">'+btn('← Back','step'+(step-1))+(step===4?btn('Save profile JSON','save','primary'):btn(next+' →','step'+(step+1),'primary'))+'</div>'}
+function edit(){dirty=true;revision++}
+function clearProfile(){entry=profile=base=vt=null;room={};dirty=false;revision++}
+async function api(route,payload){
+ const r=await fetch('/'+route,{method:'POST',headers:{'X-Setup':key,...(payload?{'Content-Type':'application/json'}:{})},cache:'no-store',body:payload?JSON.stringify(payload):undefined});
+ if(!r.ok&&payload)throw Error((await r.json().catch(()=>({}))).detail||'Could not verify the change. Refresh before trying again.');
+ if(!r.ok)throw Error('Cannot read Home. Check the saved connection, certificate and network, then try again.');
+ return r.json()
+}
+let registration={canRegister:false,supported:false};
+function addProcessor(){
+ $screen.innerHTML=heading('Add processor','Save a connection on this computer. Home is unchanged until you choose a processor and apply a reviewed change.')+
+ '<form id="addSite" class="box" autocomplete="off">'+
+ '<div class="grid"><label>Display name<input name="name" required maxlength="100" placeholder="Example home"></label>'+
+ '<label>Processor address<input name="host" required maxlength="253" spellcheck="false" autocapitalize="off" placeholder="IP address or DNS name"><small>Use the exact address saved in DevTools.</small></label></div>'+
+ '<label>DevTools bindings file<input name="bindings" required spellcheck="false" autocapitalize="off" placeholder="'+(registration.mac?'~/Documents/house.bindings.json':'%LOCALAPPDATA%\\TouchpanelDirect\\House.bindings.json')+'"><small>Paste the full path to your private JSON file. '+(registration.mac?'In Finder use Option–Command–C.':'In Explorer use Copy as path. Windows also accepts an encrypted .setup snapshot.')+' Never enter a password here.</small></label>'+
+ '<div class="grid"><label>Access<select name="access"><option value="read">Read only</option><option value="live">Enable commissioning</option></select><small>Read only allows inventory and profile inspection. Commissioning allows reviewed changes.</small></label>'+
+ '<label id="weatherChoice" hidden>Weather settings<select name="weather"><option value="">Choose how to preserve weather</option><option value="key">Use an existing key file</option><option value="none">This installation has no weather</option></select></label></div>'+
+ '<label id="weatherPath" hidden>OpenWeather key file<input name="weatherFile" spellcheck="false" placeholder="Full path to the .txt or .key file"><small>Use the file path, never the key itself. Keep this file available for future changes.</small></label>'+
+ '<p role="alert" id="addError" hidden class="error"></p><div class="row"><button class="primary" type="submit">Save processor</button><button type="button" data-do="cancelProcessor">Cancel</button></div></form>';
+ $('addSite').elements.namedItem('name').focus();
+}
+document.addEventListener('change',e=>{
+ const f=e.target.form;
+ if(!f||f.id!=='addSite')return;
+ const enabled=f.elements.access.value==='live';
+ $('weatherChoice').hidden=!enabled;
+ f.elements.weather.required=enabled;
+ const needKey=enabled&&f.elements.weather.value==='key';
+ $('weatherPath').hidden=!needKey;
+ f.elements.weatherFile.required=needKey;
+});
+document.addEventListener('submit',async e=>{
+ const form=e.target;
+ if(form.id!=='addSite')return;
+ e.preventDefault();
+ if(busy)return;
+ const values=new FormData(form), enabled=values.get('access')==='live';
+ const submit=form.querySelector('[type=submit]');
+ const warning=$('addError');
+ warning.hidden=true;
+ busy=true;
+ submit.disabled=true;
+ try{
+  sites=await api('sites/add',{name:values.get('name'),host:values.get('host'),bindings:values.get('bindings'),
+   enableCommissioning:enabled,noWeather:enabled&&values.get('weather')==='none',
+   weatherKeyFile:enabled&&values.get('weather')==='key'?values.get('weatherFile'):null});
+  render(0);
+  msg('Processor saved. Select it to read Home.',false);
+ }catch(ex){
+  warning.textContent=ex.message;
+  warning.hidden=false;
+  if(ex.message.includes('already saved'))form.elements.host.select();
+ }finally{busy=false;submit.disabled=false}
+});
+
+function processor(){
+ return heading('Choose a processor','Open an installation from Home or prepare a profile offline.')+
+ '<div class="options">'+(live&&!registration.supported?[]:sites).map(s=>card('home',s.name,s.host+(s.enableCommissioning?'   ·   Commissioning enabled':'   ·   Read only'),'site'+s.index)).join('')+
+ (live&&registration.supported&&registration.canRegister?card('new','Add processor','Use a saved DevTools connection on this computer.','addProcessor'):'')+
+ card('file','Work offline','Use a VT Pro-e file, saved profile or starter layout.','offline')+'</div>'+
+ '<div class="box"><h2>Before you connect</h2><p>Opening a processor only reads its configuration. You can review changes without interrupting anyone watching TV.</p>'+
+ (live&&registration.mac?'<p>This Mac remembers each saved system. Passwords stay in Keychain. The processor and panel can show the same Keychain store name. Each has its own login. <b>Allow</b> approves one read. <b>Always Allow</b> can remember this app for that login on a trusted Mac. Temporary copies clear after 10 minutes without use or when you choose <b>Quit installer</b>.</p>':'')+
+ (!live?'<small>Start the local installer to connect to a processor.</small>':!registration.supported?'<small>Live access needs a compatible credential store. Use the offline designer in this build.</small>':registration.canRegister?'<small>Choose Add processor to register an existing DevTools connection. The default access is read only.</small>':'<small>Start without a custom site list to register another processor.</small>')+'</div>'
+}
+function parse(v){return typeof v==='string'?JSON.parse(v):copy(v)}
+function catalogue(data){
+ const result=[];
+ for(const d of data.drivers){
+  if(d.platform){
+   for(const r of d.platform.rooms){
+    if(r.issue||!r.childId)continue;
+    for(const panel of r.panels){
+     if(!panel.profileJson)continue;
+     result.push({d,path:'PlatformProfile',type:panel.kind==='TSR-302'?'302':panel.kind==='TSR-310'?'310':panel.kind==='Go'?'Go':'752',
+       recent:panel.recent,childId:r.childId,ipId:panel.ipId,rfId:panel.rfId,address:panel.address,
+       targets:'Child '+r.childId+' · IP ID '+panel.ipId+(panel.rfId?' · RF '+panel.rfId:'')+' · '+panel.address+(panel.state?' · '+panel.state:''),
+       value:panel.profileJson,room:{Project:panel.project||'',RoomId:r.location,RoomLabel:r.label,SourceName:r.source||''}});
+    }
+   }
+  }
+ }
+ return result
+}
+const names={'302':'TSR-302','310':'TSR-310','752':'Touchpanel','Go':'Crestron Go'};
+function writable(d){
+ return !!site?.enableCommissioning&&d?.compatible===true&&d.platform&&!d.platform.unmatched.length
+}
+function migrationControls(){
+ if(!site?.enableCommissioning)return '';
+ const p=home.drivers.length===1&&home.drivers[0];
+ const copies=(home.archives||[]).filter(a=>a.parent===p?.id);
+ const records=copies.length?'<details><summary>Verified copies on this computer ('+copies.length+')</summary>'+
+  copies.map(a=>'<p>'+esc(a.saved)+' · '+a.rooms+' rooms · '+a.sequences+' sequences<br><code>'+esc(a.archive)+'</code></p>').join('')+'</details>':'';
+ if(home.drivers.length&&!writable(p))return '';
+ const saved=(home.archives||[]).filter(a=>!p||a.parent!==p.id);
+ if(!p&&!saved.length)return '';
+ return '<details class="box"><summary>Platform backup and restore</summary>'+
+ '<p>Keep the same Home processor, rooms and equipment. The protected copy is available to this user on this computer. Keep panel projects and weather keys separately.</p>'+
+ (p?'<p>Save before removing an installation. This does not remove any devices. Finish editing in Configure Pro first.</p>'+btn('Save backup','migrateSave','action')+records:'')+
+ (saved.length?'<label>Saved installation<select id="migrationArchive" title="Choose the copy made before removing the original platform">'+
+ options(saved.map(a=>[a.archive,a.saved+' · '+a.room+' · '+a.rooms+' rooms · '+a.sequences+' sequences']),saved[0].archive)+'</select></label>'+
+ (p?btn('Review restore','migrateRestore','primary'):'<p>Start with the original first room. After installation, return here to restore the rest.</p>'+btn('Fill first room','migrateFill','action')):'')+
+ '</details>'
+}
+async function migration(c){
+ const active=home.drivers[0],saved=(home.archives||[]).find(a=>a.archive===$('migrationArchive')?.value);
+ if(c==='migrateFill'){
+  if(!saved||active)throw Error('Check the saved installation.');
+  $('initialRoom').value=String(saved.location);
+  $('initialName').disabled=true;
+  const items=Array.from($('devicesFirst').querySelectorAll('input'));
+  for(const item of items)item.checked=saved.devices.includes(+item.value);
+  if(+$('initialRoom').value!==saved.location||items.filter(x=>x.checked).length!==saved.devices.length)
+   throw Error('The original room or equipment is unavailable. Check Home before installing.');
+  $('devicesFirst').open=true;
+  msg('Review the first room and device events, then choose Review installation.',false);
+  return
+ }
+ const saving=c==='migrateSave';
+ if(!writable(active))throw Error('Refresh the platform first.');
+ if(!saving&&!saved)throw Error('Choose a saved installation.');
+ const req={action:saving?'save':'restore',parent:active.id,archive:saving?null:saved.archive};
+ const route='migration/'+site.index;
+ $screen.inert=true;
+ try{
+  msg('Checking rooms, profiles and Home programming. Keep this window open…',false);
+  let result=await api(route,req);
+  if(!saving&&result.missing.length&&!result.omitted?.length&&active.platform.rooms.length===1&&
+    confirm('Home no longer has device IDs '+result.missing.join(', ')+'. Omit those selection events if they have no programming? Cancel keeps them. You will review the restore next.')){
+   req.omit=result.missing;
+   result=await api(route,req);
+  }
+  const summary=result.children+' rooms, '+result.panels+' panels and '+result.sequences+' sequences';
+  const missing=result.missing.length?(result.omitted?.length?' Omitted device selection IDs — ':' Unassigned device event IDs retained — ')+result.missing.join(', ')+'.':'';
+  if(!saving){
+   if(!confirm(site.name+' · '+site.host+'\nRestore '+summary+' to platform '+active.id+'?'+missing+
+    '\nExisting matching sequences will be skipped. A conflict will stop the restore. Keep Configure Pro idle.'))return msg('Restore cancelled.',false);
+   msg('Restoring and reading back the installation. This can take several minutes…',false);
+   result=await api(route,{...req,review:result.review});
+  }
+  if(!result.verified||result.matched!==result.sequences)throw Error('Verify the migration record before proceeding.');
+  const fresh=await api('read/'+site.index);
+  clearProfile();entries=catalogue(fresh);home=fresh;render(1);
+  msg((saving?'Saved and verified ':'Restored and verified ')+summary+'.'+missing+' Record '+result.archive,false)
+ }finally{$screen.inert=false}
+}
+function firstPlatform(){
+ if(!site?.enableCommissioning||home.drivers.length)return '';
+ const rooms=home.rooms.filter(h=>h.id!==1001);
+ return '<section class="box"><h3>Install Touchpanel Direct</h3>'+
+ '<p>Choose the first room. Home will place the shared platform and one child there. Add other rooms to the same platform later.</p>'+
+ '<div class="fields"><label>First Home room<select id="initialRoom">'+
+ options([...rooms.map(h=>[h.id,h.name]),[0,'Create a new room']],rooms[0]?.id||0)+'</select></label>'+
+ '<label>Name for a new room<input id="initialName" maxlength="50" placeholder="New room only" '+(rooms.length?'disabled':'')+'></label></div>'+
+ '<p>For media control, choose a room with sources already routed in Home.</p>'+eventPicker('First')+
+ btn('Review installation','firstPlatform','primary')+'</section>'
+}
+async function installFirst(){
+ if(!site?.enableCommissioning||home.drivers.length)throw Error('Refresh Home before installing.');
+ const location=+$('initialRoom').value,name=location?null:$('initialName').value.trim();
+ if(!location&&!name)throw Error('Enter a name for the first room.');
+ const devices=Array.from($('devicesFirst').querySelectorAll('input:checked'),x=>+x.value);
+ const request={location,name,devices};
+ const route='platform/'+site.index;
+ $screen.inert=true;
+ try{
+  msg('Checking the bundled package, Home catalogue and installed devices…',false);
+  const plan=await api(route,request);
+  if(!plan.review||!plan.room||!plan.version)throw Error('Review unavailable. Refresh Home.');
+  const summary=site.name+' · '+site.host+'\n\n'+
+   (plan.import?'Import the bundled package':'Use the local Home catalogue entry')+' for Touchpanel Direct '+plan.version+'.\n'+
+   (plan.create?'Create room ':'Use room ')+plan.room+' and install the platform and its first child with '+plan.events+' device selection events.\n\n'+
+   'Existing media routes stay unchanged. Continue?';
+  if(!confirm(summary)){msg('Installation cancelled. No changes made.',false);return}
+  msg('Installing the platform and verifying the first room child. Keep this window open…',false);
+  const result=await api(route,{...request,review:plan.review});
+  if(!result.verified||!result.child||!result.parent)throw Error('Installation unconfirmed. Refresh and inspect Home before trying again.');
+  try{
+   const h=await api('read/'+site.index);
+   if(!h.drivers.some(d=>d.id===result.parent&&d.platform?.rooms.some(r=>r.location===result.location&&r.childId===result.child)))
+    throw Error('Room mismatch');
+   clearProfile();entries=catalogue(h);home=h;render(1)
+  }catch(e){site=home=null;entries=[];render(0);throw Error('Reopen the processor to verify the new installation. Record '+result.run)}
+  msg('Platform '+result.parent+' and child '+result.child+' are ready. Choose Assign panel in '+plan.room+'. Record '+result.run,false)
+ }finally{$screen.inert=false}
+}
+document.addEventListener('change',e=>{if(e.target.id==='initialRoom')$('initialName').disabled=+$('initialRoom').value!==0});
+function eventPicker(id){
+ const devices=home.rooms.filter(h=>h.id!==1001).flatMap(h=>(h.devices||[]).filter(x=>!['Touchpanel Direct','Touchpanel Direct Room'].includes(x.model)).map(x=>
+  '<label class="row"><input type="checkbox" style="width:auto" value="'+x.id+'">'+esc(h.name+' · '+x.name+' (#'+x.id+')')+'</label>'));
+ return '<details id="devices'+id+'"><summary>Device selection events (optional)</summary><p>Choose the devices this child will expose. Changing this list later requires migration.</p>'+devices.join('')+'</details>'
+}
+function roomPicker(d){
+ if(!writable(d))return '';
+ const available=home.rooms.filter(h=>h.id!==1001&&!d.platform.rooms.some(r=>r.location===h.id));
+ return '<details class="box"><summary>Add room</summary><p>Place one child in a Home room. A new room starts without media routes. Configure its sources in Home before testing media controls. Existing devices and routes stay in place.</p>'+
+ '<div class="fields"><label>Home room<select id="pick'+d.id+'">'+options([[0,'Create a new room'],...available.map(h=>[h.id,h.name])],0)+'</select></label>'+
+ '<label>Name for a new room<input id="name'+d.id+'" maxlength="50" placeholder="New room only"></label></div>'+
+ eventPicker(d.id)+
+ btn('Add room and child','addroom:'+d.id,'primary')+'</details>'
+}
+function liveTargets(){
+ const list=[];
+ if(site?.enableCommissioning)for(const d of home.drivers)if(writable(d)){
+  for(const r of d.platform.rooms)if(!r.issue&&r.childId&&r.location===+room.RoomId&&
+    (!entry||(entry.path==='PlatformProfile'&&entry.d.id===d.id&&entry.childId===r.childId)))list.push({d,r})
+ }
+ return list
+}
+function liveControls(errs){
+ if(errs.length||(entry&&!Object.keys(envelope()).length))return '';
+ return liveTargets().map(({d,r})=>'<section class="box"><h2>'+esc(entry?'Update this profile':'Assign this panel')+'</h2><p>'+
+  esc(site.name+' · '+site.host+' · '+r.label+' · Platform '+d.id+' · Child '+r.childId)+'</p>'+
+  (entry?'':'<p>For media control, match the primary source name to an available source in this Home room. A Ready panel confirms the connection only.</p>')+
+  '<p>Applying reconnects all panels and gateways on this platform. Home action assignments and VT Pro-e files stay unchanged.</p>'+
+  btn(entry?'Apply profile':'Assign panel','apply:'+d.id,'primary')+'</section>').join('')
+}
+async function sendChange(d,values,summary){
+ if(!writable(d))throw Error('Refresh and select a writable platform.');
+ if(!confirm(summary+'\n\n'+site.name+' · '+site.host+' · Platform '+d.id+'\nAn encrypted record will be saved on this computer.'))return;
+ msg('Checking Home and saving the current configuration…',false);
+ $screen.inert=true;
+ try{
+  const result=await api('apply/'+site.index,{...values,parent:d.id,revision:d.platform.revision});
+  if(!result.verified)throw Error('Home did not confirm the change. Refresh before retrying.');
+  clearProfile();entries=[];home=null;
+  try{
+   const h=await api('read/'+site.index);entries=catalogue(h);home=h;render(1);
+  }catch(e){site=null;render(0);throw Error('Change verified. Reopen the processor to refresh the list.')}
+  msg((result.remembered?result.remembered+' original commands saved on this computer. Room ':result.restored?result.restored+' commands restored and verified. Room ':result.added?result.added+' Home actions verified. Room ':'Settings verified. Refresh to check panel connections. Room ')+result.location+' · Child '+result.child+' · Record '+result.run,false)
+ }finally{$screen.inert=false}
+}
+async function commission(c){
+ const [action,id,loc]=c.split(':');
+ const d=home.drivers.find(x=>x.id===+id);
+ if(action==='basic'||action==='advanced'){
+  const r=d.platform.rooms.find(x=>x.location===+loc);
+  return sendChange(d,{action:'events',location:r.location,child:r.childId,eventMode:action},
+   'Show '+(action==='basic'?'essential':'all mapped')+' events in Configure Pro for '+r.label+'? Programmed events stay visible. Finish editing in Configure Pro first.')
+ }
+ if(action==='addroom'){
+  const picker=$('pick'+id),location=+picker.value,name=$('name'+id).value.trim();
+  if(!location&&!name)throw Error('Enter a room name or choose an existing room.');
+  const devices=Array.from($('devices'+id).querySelectorAll('input:checked'),x=>+x.value);
+  return sendChange(d,{action:'room',location,name:location?null:name,devices},
+   (location?'Commission a child in '+picker.selectedOptions[0].textContent:'Create '+name+' in Home and commission its child')+' with '+devices.length+' device events?')
+ }
+ if(action==='place')return sendChange(d,{action:'room',location:+loc},'Finish placing the child in room '+loc+'?');
+ if(action==='remote'){
+  const r=d.platform.rooms.find(x=>x.location===+loc);
+  const handset=r.panels.find(p=>p.kind==='TSR-302'&&p.profileJson);
+  return openProfile(handset?.profileJson||templates['302'],null,'302',{RoomId:r.location,RoomLabel:r.label,SourceName:r.source||''})
+ }
+ if(action==='panel'){
+  const r=d.platform.rooms.find(x=>x.location===+loc);
+  const seed=r.panels.find(x=>x.profileJson);
+  return openProfile(seed?.profileJson||templates['752'],null,seed?.kind==='TSR-302'?'302':seed?.kind==='TSR-310'?'310':'752',
+   {RoomId:r.location,RoomLabel:r.label,SourceName:r.source||''})
+ }
+ const row=liveTargets().find(t=>t.d.id===+id)?.r;
+ if(!row||step!==4)throw Error('Select a panel and review the installation.');
+ const details={location:row.location,child:row.childId,kind:device==='302'?'TSR-302':device==='310'?'TSR-310':device==='Go'?'Go':'Touchpanel',
+  address:entry?.address||room.Address,ipId:(entry?.ipId||room.IpId).toUpperCase()};
+ if(device==='Go')details.project=room.Project;
+ if(device==='302'){
+  if(entry)details.rfId=entry.rfId;
+  else details.rfIds=room.RemoteIds.split(',');
+ }
+ const target=row.label+' · IP ID '+details.ipId+' · '+details.address+(device==='302'?' · RF '+(entry?.rfId||room.RemoteIds):'');
+ if(action==='detach'&&entry)return sendChange(d,{...details,action:'unassign'},'Unassign '+target+' and remove its saved profile? All platform panels and gateways will reconnect.');
+ if(checkProfile().length||entry&&!Object.keys(envelope()).length)throw Error('Check the proposed changes.');
+ if(row.source&&row.source!==room.SourceName)throw Error('Match the room primary source to '+row.source+'.');
+ return sendChange(d,{...details,action:entry?'update':'assign',profile:str(profile),source:room.SourceName},
+  (entry?'Update the profile for ':'Assign ')+target+'? All platform panels will reconnect.')
+}
+const bindingChecks=new Map();
+const bindingStatus={
+ Missing:['Missing command','Restore the saved action to this empty button.'],
+ Changed:['Different command','Compare the two actions. Replace the current command only if it is wrong.'],
+ Ambiguous:['Saved command missing','Several actions remain. Choose which one to replace or keep them all.'],
+ Duplicate:['Repeated command','Review the repeated action in Configure Pro.'],
+ Moved:['Action runs later','Earlier steps may delay or prevent the saved command. Review their order in Configure Pro.'],
+ Hidden:['Event unavailable','Check the panel profile and event visibility before restoring.'],
+ Complex:['Review manually','Check the mode, conditions or incomplete steps in Configure Pro. Automatic replacement is disabled.'],
+ Unavailable:['Check equipment','The saved target, operation or profile mapping is no longer available. Review the room first.'],
+ Unknown:['No reference','Review custom programming in Configure Pro. This check cannot determine the intended action.'],
+ Untracked:['Review original','Save only if this is the correct action. This sets a reference on this computer without editing Home.'],
+ Extras:['Additional actions','The saved command runs first. Review the additional steps for conflicts.'],
+ Matched:['Matches','The device, command and arguments match the saved reference.']
+};
+function bindingHealth(d,r){
+ if(!writable(d)||!r.childId||r.issue)return '';
+ return '<details class="box" id="health'+r.childId+'"><summary>Check and restore buttons</summary>'+
+ '<p>Compare Home programming with verified installer records on this computer. Checking does not operate any equipment.</p>'+
+ '<div class="bar">'+btn('Check buttons','audit:'+d.id+':'+r.location,'primary')+
+ '<button data-do="bindingHelp" title="Learn what each repair does" aria-haspopup="dialog">How does this work?</button></div>'+
+ '<div aria-live="polite" id="report'+r.childId+'"></div></details>'
+}
+function bindingHelp(){
+ const el=document.createElement('dialog');
+ el.className='bindingHelp';
+ el.setAttribute('aria-label','Checking and restoring buttons');
+ el.innerHTML='<h2>Keep panel controls working</h2><p><b>Check buttons</b> reads Home once. It checks commands recorded by this installer for this processor and room. A different computer or account may have no history.</p>'+
+ '<p><b>Review original</b> means there is no saved reference. Check the equipment and command first. Saving a reference accepts the current command for future checks. It does not repair the button.</p>'+
+ '<p><b>Restore</b> puts the saved command first. Choose <b>Keep all</b> to retain the other steps or <b>Replace step</b> to remove just the numbered command you identify. Check the numbers before confirming.</p>'+
+ '<p>Added steps may counteract a button. Conditions, duplicates and unsupported commands need manual review. Check hidden controls and the profile separately. This check cannot detect every behavioural conflict.</p>'+
+ '<p>Pause other programming edits during a repair. Home saves steps separately. If interrupted, check again before retrying. An encrypted record is saved here before changes.</p><form method="dialog"><button class="primary">Close</button></form>';
+ document.body.append(el);
+ el.addEventListener('close',()=>el.remove(),{once:true});
+ el.showModal()
+}
+function bindingReport(d,r,rows){
+ const suffix=':'+d.id+':'+r.location;
+ const devices=actionDevices();
+ function describe(action){
+  if(!action)return 'Custom step · inspect in Configure Pro';
+  const dev=devices.find(x=>x.id===action.target);
+  const op=action.operation.split(':').pop().replace(/([a-z])([A-Z])/g,'$1 $2');
+  const params=Object.values(action.arguments||{}).join(' · ');
+  return '<strong>'+esc(dev?.label||'Device #'+action.target)+'</strong><br><span title="'+esc(action.operation)+'">'+esc(op+(params?' · '+params:''))+'</span>'
+ }
+ const counts={};
+ for(const row of rows)counts[row.status]=(counts[row.status]||0)+1;
+ if(!rows.length)return '<p>No saved commands or programmed controls to compare in this room.</p>';
+ const order=Object.keys(bindingStatus);
+ const attention=s=>!['Matched','Untracked'].includes(s);
+ const count=rows.filter(x=>attention(x.status)).length;
+ const choose=[['all','All buttons ('+rows.length+')'],...(count?[['attention','Needs review ('+count+')']]:[]),
+  ...order.filter(s=>counts[s]).map(s=>[s,bindingStatus[s][0]+' ('+counts[s]+')'])];
+ const filter=count?'attention':counts.Untracked?'Untracked':'all';
+ const items=rows.slice().sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status)).map(row=>{
+  const key=row.status,[status,hint]=bindingStatus[key];
+  const name=row.event.replace(/^control/,'').replace(/^Source(\d+)/,'Source $1 · ').replace(/([a-z])([A-Z])/g,'$1 $2');
+  const choices=[['','Leave unchanged']];
+  if(key==='Untracked')choices.push(['remember','Save as original']);
+  if(key==='Missing')choices.push(['0','Restore saved command']);
+  if(['Changed','Ambiguous'].includes(key)){
+   choices.push(['0','Restore first · keep all']);
+   row.current.forEach((a,i)=>choices.push([String(i+1),'Restore · replace step '+(i+1)]))
+  }
+  return '<div class="item bindingRow" data-state="'+key+'" '+(filter!=='all'&&filter!==key&&!(filter==='attention'&&attention(key))?'hidden':'')+'>'+
+   '<div class="bar"><strong title="'+esc(row.event)+'">'+esc(name)+'</strong><span class="'+(attention(key)?'issue':'muted')+'">'+esc(status)+'</span></div>'+
+   '<div class="bindingColumns"><div><small>Saved action</small><br>'+(row.expected?describe(row.expected):'No saved reference')+'</div>'+
+   '<div><small>Current in Home</small><br>'+(row.current.map((a,i)=>'<div>'+(i+1)+'. '+describe(a)+'</div>').join('')||(['Missing'].includes(key)?'Empty':'Check in Configure Pro'))+'</div></div>'+
+   '<small>'+esc(hint)+'</small>'+(choices.length===2?
+   '<label class="row"><input type="checkbox" style="width:auto" title="'+esc(hint)+'" data-decision="'+esc(row.event)+'" value="'+choices[1][0]+'">'+esc(choices[1][1])+' · '+esc(name)+'</label>':choices.length>2?'<label>Decision for '+esc(name)+'<select title="'+esc(hint)+'" data-decision="'+esc(row.event)+'">'+options(choices,'')+'</select></label>':'')+'</div>'
+ }).join('');
+ return '<p><b>'+count+' need review</b> · '+(counts.Matched||0)+' match · '+(counts.Untracked||0)+' without a reference</p>'+
+ '<label>Show buttons<select data-bindingfilter title="Filter by comparison result">'+options(choose,filter)+'</select></label>'+
+ '<div class="list">'+items+'</div><p data-summary>No changes selected.</p><div class="bar">'+
+ (counts.Untracked?btn('Save selected originals','remember'+suffix):'')+
+ (counts.Missing||counts.Changed||counts.Ambiguous?btn('Restore selected','repair'+suffix,'primary'):'')+'</div>'
+}
+function filterBindings(report){
+ const filter=report.querySelector('[data-bindingfilter]').value;
+ for(const el of report.querySelectorAll('[data-state]')){
+  const s=el.dataset.state;
+  el.hidden=filter!=='all'&&filter!==s&&!(filter==='attention'&&!['Matched','Untracked'].includes(s))
+ }
+ const chosen=[...report.querySelectorAll('[data-decision]')].filter(el=>el.type==='checkbox'?el.checked:el.value);
+ report.querySelector('[data-summary]').textContent=chosen.length?chosen.length+' selected across all filters. Review before confirming.':'No changes selected.';
+}
+async function auditRoom(action,id,location){
+ const d=home.drivers.find(x=>x.id===+id),r=d?.platform.rooms.find(x=>x.location===+location);
+ if(!writable(d)||!r?.childId||r.issue)throw Error('Refresh the commissioned room first.');
+ const child=r.childId,report=$('report'+child);
+ const payload={child,location:r.location,parent:d.id,revision:d.platform.revision};
+ if(action==='audit'){
+  report.innerHTML='<p>Checking saved actions against Home…</p>';
+  bindingChecks.delete(child);
+  $screen.inert=true;
+  try{
+   const plan=await api('apply/'+site.index,{...payload,action:'checkBindings'});
+   bindingChecks.set(child,plan.review);
+   report.innerHTML=bindingReport(d,r,plan.rows)
+  }catch(e){report.innerHTML='';throw e}finally{$screen.inert=false}
+  return
+ }
+ const review=bindingChecks.get(child),remember=action==='remember';
+ const picks=[...report.querySelectorAll('[data-decision]')].filter(el=>el.type==='checkbox'?el.checked:el.value);
+ if(!review||!picks.length)throw Error('Check the room and choose at least one button.');
+ if(!picks.every(el=>(el.value==='remember')===remember))throw Error('Save originals and restore commands separately. Finish one group first.');
+ const add=picks.map(el=>el.dataset.decision);
+ const replace=Object.fromEntries(picks.filter(el=>+el.value>0).map(el=>[el.dataset.decision,+el.value]));
+ const summary=picks.map(el=>el.dataset.decision.replace(/^control/,'')+' — '+(el.type==='checkbox'?el.parentElement.textContent.trim():el.selectedOptions[0].textContent)).join('\n');
+ return sendChange(d,{...payload,action:remember?'rememberBindings':'restoreBindings',actions:{targets:{},review,add,replace}},
+   (remember?'Trust these current commands on this computer? Home will stay unchanged.':'Restore these commands in '+r.label+'? Only the listed replacements will be removed. Pause other programming edits.')+'\n\n'+summary)
+}
+
+function actionDevices(){
+ return home.rooms.flatMap(h=>(h.devices||[]).filter(x=>x.id>0&&!['Touchpanel Direct','Touchpanel Direct Room'].includes(x.model))
+  .map(x=>({...x,room:h.id,label:h.name+' · '+x.name+' (#'+x.id+')'})))
+}
+function actionPicker(d,r){
+ if(!writable(d)||!r.childId||r.issue||!r.panels.some(p=>p.profileJson))return '';
+ const slots=new Map(),devices=actionDevices().sort((a,b)=>Number(b.room===r.location)-Number(a.room===r.location));
+ for(const p of r.panels){
+  if(!p.profileJson)continue;
+  const profile=parse(p.profileJson);
+  if(profile.Bindings.some(b=>[b.Press,b.Release].some(k=>['Mute','VolumeUpPressed','VolumeDownPressed'].includes(k))))slots.set(0,'Volume and mute');
+  for(const src of profile.Sources||[{Slot:1,Bank:1}])if(src.Bank)slots.set(src.Slot,src.Slot===1?r.source:src.Name)
+ }
+ const fields=[...slots].sort(([a],[b])=>a-b).map(([slot,name])=>{
+  const matches=slot?devices.filter(x=>x.name===name&&x.room===r.location):[];
+  return '<label>'+esc(slot?'Source '+slot+' · '+name:name)+'<select data-slot="'+slot+'">'+
+   options([[0,'Skip'],...devices.map(x=>[x.id,x.label])],matches.length===1?matches[0].id:0)+'</select></label>'
+ });
+ return '<details class="box" id="actions'+r.childId+'"><summary>Set up Home actions</summary>'+
+  '<p>Choose the equipment each panel controls. Shared devices are listed with their Home room. Check the audio target separately.</p>'+
+  '<div class="fields">'+fields.join('')+'</div>'+btn('Preview actions','inspect:'+d.id+':'+r.location)+
+  '<div id="preview'+r.childId+'"></div></details>'
+}
+const actionReviews=new Map();
+function showActions(d,r,rows){
+ const devices=actionDevices();
+ const group=(key,title,open=false)=>{
+  const items=rows.filter(a=>a.status===key);
+  if(!items.length)return '';
+  const body=items.map(a=>{
+   const control=a.event.replace(/^control/,'').replace(/^Source(\d+)/,'Source $1 · ').replace(/([a-z])([A-Z])/g,'$1 $2');
+   const dst=devices.find(x=>x.id===a.target);
+   const label=esc(control)+' → '+esc(dst?.label||'Multiple targets');
+   const args=a.appId?' · '+esc(a.appId):a.digit==null?'':' · '+a.digit;
+   return '<label class="bar item">'+(key==='Available'?'<input style="width:auto" type="checkbox" checked data-event="'+esc(a.event)+'">':'')+
+    '<span class="sub">'+label+'</span><small>'+esc(a.operation+args)+'</small></label>'
+  }).join('');
+  return '<details '+(open?'open':'')+'><summary>'+title+' ('+items.length+')</summary>'+body+'</details>'
+ };
+ const add=rows.some(a=>a.status==='Available');
+ return '<p>Only selected empty events will receive a single command. Existing programming is preserved.</p>'+
+  group('Missing','Previously assigned · use Check and restore buttons',true)+group('Available','Available to add',true)+group('Protected','Different programming preserved',true)+
+  group('Shared event conflict','Shared event conflicts',true)+group('Matched','Already correct')+
+  group('Unsupported','No automatic match')+(add?btn('Bind selected actions','bind:'+d.id+':'+r.location,'primary'):'<p>No new actions to bind.</p>')
+}
+async function bindPanel(action,id,location){
+ const d=home.drivers.find(x=>x.id===+id),r=d?.platform.rooms.find(x=>x.location===+location);
+ if(!writable(d)||!r?.childId||r.issue)throw Error('Refresh and choose a commissioned room.');
+ const child=r.childId,box=$('actions'+child),preview=$('preview'+child);
+ const targets=Object.fromEntries([...box.querySelectorAll('[data-slot]')].filter(el=>+el.value).map(el=>[el.dataset.slot,+el.value]));
+ if(!Object.keys(targets).length)throw Error('Select at least one source or audio device.');
+ const payload={child,location:r.location,actions:{targets}};
+ if(action==='inspect'){
+  preview.innerHTML='<p>Reading Home events and operations…</p>';actionReviews.delete(child);
+  $screen.inert=true;
+  try{
+   const plan=await api('apply/'+site.index,{...payload,parent:d.id,revision:d.platform.revision,action:'previewActions'});
+   actionReviews.set(child,{review:plan.review,targets:str(targets)});
+   preview.innerHTML=showActions(d,r,plan.rows)
+  }catch(e){preview.innerHTML='';throw e}finally{$screen.inert=false}
+  return
+ }
+ const saved=actionReviews.get(child);
+ if(!saved||saved.targets!==str(targets))throw Error('Preview the selected equipment again.');
+ const add=[...preview.querySelectorAll('[data-event]:checked')].map(el=>el.dataset.event);
+ if(!add.length)throw Error('Select one or more available actions.');
+ payload.actions={targets,add,review:saved.review};
+ return sendChange(d,{...payload,action:'bindActions'},'Add '+add.length+' Home actions for '+r.label+' (child '+child+')? Existing sequences will be preserved.')
+}
+const projectReviews=new Map();
+function panelProjects(d,r){
+ if(!writable(d)||!r.childId||r.issue)return '';
+ return r.panels.filter(p=>p.kind==='Touchpanel').map(p=>{
+  const id=r.childId+'-'+p.ipId;
+  return '<details class="box"><summary>Deploy VT Pro-e project · IP ID '+esc(p.ipId)+' · '+esc(p.address)+'</summary>'+
+   '<p>TSW-760 or TSW-560P · Use a compiled Smart Graphics VTZ. For a different project, also choose the exact package currently on the panel. Reinstalling the same project needs just the first file.</p>'+
+   '<label>Panel SSH entry<input type="text" id="login-'+id+'" data-vtz="'+id+'" autocomplete="off" placeholder="Use CrestronDevice from bindings" title="Enter the saved DevTools entry name for this panel. Never type a password here."></label>'+
+   '<p>Use the panel’s saved CrestronDevice name, for example hall-panel. Leave blank for the default in this site’s bindings. No passwords here.</p>'+
+   '<label><input type="checkbox" id="first-'+id+'" data-vtz="'+id+'"> First installation on a blank TSW-760 or TSW-560P</label>'+
+   '<p>First installation can set CIP port 49483 and add this processor to an empty IP table. It never clears a project or removes another connection.</p>'+
+   '<div class="fields"><label>Project to install<input type="file" accept=".vtz" id="new-'+id+'" data-vtz="'+id+'"></label>'+
+   '<label>Current project for rollback<input type="file" accept=".vtz" id="old-'+id+'" data-vtz="'+id+'"></label></div>'+
+   btn('Check panel and files','checkvtz:'+d.id+':'+r.location+':'+p.ipId)+
+   '<div id="result-'+id+'" aria-live="polite" style="overflow-wrap:anywhere"></div></details>'
+ }).join('')
+}
+async function deployProject(action,parent,location,ipId){
+ const d=home.drivers.find(d=>d.id===+parent),r=d?.platform.rooms.find(r=>r.location===+location);
+ const p=r?.panels.find(x=>x.ipId===ipId&&x.kind==='Touchpanel');
+ if(!writable(d)||!r?.childId||r.issue||!p)throw Error('Refresh and select a commissioned touchpanel.');
+ const id=r.childId+'-'+ipId,el=$('result-'+id),path='project/'+site.index;
+ const place=r.label+' · '+p.address+' · IP ID '+ipId+' · '+site.host;
+ const post=async(url,body)=>{
+  const response=await fetch('/'+url,{method:'POST',headers:{'X-Setup':key},cache:'no-store',body});
+  if(!response.ok)throw Error((await response.json().catch(()=>({}))).detail||'Project operation did not finish. Check the panel before retrying.');
+  return response.json()
+ };
+ $screen.inert=true;
+ try{
+  if(action==='checkvtz'){
+   projectReviews.delete(id);
+   const form=new FormData(),first=$('first-'+id).checked;
+   form.append('panelEntry',$('login-'+id).value.trim());
+   if(first)form.append('firstInstall','true');
+   form.append('target',JSON.stringify({parent:d.id,location:r.location,child:r.childId,ipId,revision:d.platform.revision}));
+   for(const [input,name] of [['new','project'],['old','previous']]){
+    if(first&&name==='previous')continue;
+    const file=$(input+'-'+id).files[0];if(!file&&name==='previous')continue;
+    if(!file||!file.size||file.size>64*1024*1024||!file.name.toLowerCase().endsWith('.vtz'))throw Error('Choose a compiled .vtz file up to 64 MiB.');
+    form.append(name,file)
+   }
+   el.innerHTML='<p>Checking the panel identity, IP table and installed files. Keep the panel connected during SSH and SFTP checks.</p>';
+   const item=await post(path,form);
+   if(item.address!==p.address||!!item.firstInstall!==first)throw Error('The panel or operation changed. Refresh the room.');
+   projectReviews.set(id,item);
+   el.innerHTML='<p><strong>'+esc(place)+'</strong></p><p>'+esc(item.model)+' · '+esc(item.firmware)+' · Hardware ID '+esc(item.serial)+'</p>'+
+    (first?'<p>Empty panel verified · '+(item.link==='assigned-49483'?'Keep assigned connection':item.link==='empty-41794'?'Set CIP port 49483, add master and restart the panel':'Add master on port 49483')+' · No previous project<br>':'<p>Verified rollback · '+esc(item.previous)+'.vtz<br>')+'Incoming · '+esc(item.project)+'.vtz · '+item.files+' files</p>'+
+    '<small>SHA-256 '+esc(item.hash)+'</small><p>The panel will reload. Home programming stays unchanged. Confirm within 15 minutes.</p>'+
+    btn(item.firstInstall?'Commission and install':item.same?'Reinstall verified project':'Deploy project','loadvtz:'+parent+':'+location+':'+ipId,'primary')
+  }else{
+   const item=projectReviews.get(id);
+   if(!item)throw Error('Check the panel and project again.');
+   if(!confirm((item.link==='empty-41794'?'Changing the CIP port requires a panel restart.\n':'')+(item.firstInstall?'Commission the blank panel on port 49483 and install ':'Load ')+item.project+'.vtz on this '+item.model+'?\n'+place+'\nThe panel will be unavailable briefly. Leave the installer running.'))return;
+   projectReviews.delete(id);
+   el.innerHTML=(item.link==='empty-41794'?'<p>Setting the CIP port and waiting for the panel to restart.</p>':'')+'<p>Transferring and verifying the project. Waiting for the panel to reconnect. This can take several minutes.</p>';
+   const done=await post(path+'/'+item.ticket);
+   if(!done.verified||done.hash!==item.hash||done.address!==p.address)throw Error('Unexpected readback. Check the panel.');
+   el.innerHTML='<p class="note">Project loaded · '+done.files+' files verified · Ready on IP ID '+esc(ipId)+'</p>'+
+    (done.firstInstall?'<p>First installation complete. Keep the installed VTZ for future updates.</p>':'<p>Rollback VTZ saved on this computer</p><code>'+esc(done.rollback)+'</code>');
+   if(done.firstInstall){$('first-'+id).checked=false;$('old-'+id).disabled=false}
+  }
+ }catch(error){
+  el.innerHTML='<p class="error">'+esc(error.message)+'</p>'
+ }finally{$screen.inert=false}
+}
+function eventVisibility(d,r){
+ if(r.issue||!writable(d))return '';
+ const mode=r.eventMode||'legacy';
+ const label=mode==='basic'?'Basic':mode==='advanced'?'Advanced':'Existing programming';
+ return '<details class="box"><summary>Configure Pro events · '+label+'</summary>'+
+  '<p>Basic shows mapped navigation, Menu, Guide, Back, Exit, Play, Pause, volume and mute. Advanced shows every mapped button. Device selection and readiness events stay visible.</p>'+
+  '<p>Programmed events stay visible in both views. Use Advanced to assign another button, then switch back to Basic.</p>'+
+  (mode==='legacy'?'<p>Before changing this room, the installer checks existing Home programming. Finish editing in Configure Pro first.</p>':'')+
+  (mode!=='basic'?btn('Use Basic','basic:'+d.id+':'+r.location):'')+
+  (mode!=='advanced'?btn('Use Advanced','advanced:'+d.id+':'+r.location):'')+'</details>';
+}
+function platformRooms(){
+ return home.drivers.filter(d=>d.platform).map(d=>{
+  const inventory=new Map(home.rooms.flatMap(h=>h.devices||[]).map(x=>[x.id,x.name]));
+  const rows=d.platform.rooms.map(r=>{
+   const details=[r.childId?'Child '+r.childId:'',r.issue,
+    r.panels.length?r.panels.map(p=>'IP ID '+p.ipId+(p.rfId?' · RF '+p.rfId:'')+(p.state?' · '+(p.state==='GatewayOnline'?'Gateway online':p.state):'')+(!p.profileJson?' · inherited profile':'')).join(', '):'No panel assigned'].filter(Boolean);
+   const devices=r.devices.map(id=>(inventory.get(id)||'Unlisted device')+' (#'+id+')');
+   return '<div class="bar item"><div class="sub"><strong>'+esc(r.label)+'</strong><div class="muted">'+esc(details.join(' · '))+'</div></div>'+
+     '<small>'+esc(r.devices.length+' mapped '+(r.devices.length===1?'device':'devices'))+'</small>'+
+     (writable(d)?(!r.issue?btn('Assign panel','panel:'+d.id+':'+r.location)+btn('Assign TSR-302','remote:'+d.id+':'+r.location):r.issue==='Awaiting placement'?btn('Finish placement','place:'+d.id+':'+r.location):''):'')+'</div>'+
+     (devices.length?'<div class="muted">'+esc(devices.join(', '))+'</div>':'')+eventVisibility(d,r)+bindingHealth(d,r)+actionPicker(d,r)+panelProjects(d,r)
+  });
+  return '<h3>Touchpanel Direct · '+esc(d.id)+' · '+esc(d.version)+'</h3>'+
+   (site?.enableCommissioning&&d.compatible!==true?'<p class="warn">Read only. Use an installer that matches the platform version. This installer supports '+esc(d.commissioningVersion||'a different version')+'.</p>':'')+
+   (writable(d)?'<details class="box"><summary>Go projects and app icons</summary>'+
+    '<p>Select the matching <b>name.zip</b> and <b>name_Manifest.xml</b> from the Go project, or PNGs named with their 12 lowercase hexadecimal icon keys. Assign the project name without an extension. Reserve the iPad address in DHCP. The processor checks it on project download and sign-on.</p>'+
+    '<p>The installer verifies each file on the selected processor. Existing files with different content are protected. Use a new name for an updated project. The combined limit is 96 MiB.</p>'+
+    '<label>Site files<input type="file" multiple data-assets="'+d.id+'" accept=".zip,.xml,.png"></label></details>':'')+
+   roomPicker(d)+rows.join('')+
+   (d.platform.unmatched.length?'<div class="warn">Review unmatched child IDs '+esc(d.platform.unmatched.join(', '))+'</div>':'')+
+   '<p>Devices come from the saved room map. Home button assignments can point to other devices.</p><h3>Panel profiles</h3>'
+ }).join('')
+}
+function inputHistory(e){
+ if(!Array.isArray(e.recent))return '';
+ const rows=e.recent.map(row=>esc(row)).join('\n');
+ return '<details><summary>Recent inputs ('+e.recent.length+')</summary>'+
+ '<p>Last 24 transitions in UTC. + means press and − means release. Duplicate and orphan reports are filtered. A numbered control event was raised in Home. Device response is separate. During startup, controlMute runs once on unmuted feedback. Room mute requests are separate recovery attempts.</p>'+
+ '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+(rows||'No inputs reported yet.')+'</pre>'+
+ '<small>Choose Refresh for a new snapshot. Turn off platform diagnostics to clear live histories. Home’s Enable Logging can save copies in its logs.</small></details>'
+}
+function choose(){
+ return heading('Choose a profile',site?'Saved profiles on '+site.name+' · '+home.rooms.length+' rooms':'Open a saved profile or start with a device layout.')+
+ '<div class="bar box" style="margin:20px 0"><div class="sub"><h2>Planning more than one room?</h2><small>Build an equipment list for each room and assign panel layouts.</small></div>'+btn('Plan rooms →','design','primary')+'</div>'+
+ (site?'<section class="box"><div class="bar"><h2>Open from Home</h2>'+btn('Refresh','reload','action')+'</div>'+
+ migrationControls()+firstPlatform()+platformRooms()+(entries.map((e,i)=>'<div class="bar item"><div class="sub"><strong>'+esc(e.room.RoomLabel+' · '+names[e.type])+'</strong><div class="muted">'+esc(e.targets+'   /   Driver '+e.d.id+'   /   '+e.d.version)+'</div>'+inputHistory(e)+'</div>'+btn('Open →','open'+i)+'</div>').join('')||'<p>No saved profiles were found for a compatible driver. Create one below.</p>')+
+ '<small>Devices on the same line use one profile. Go requires an assigned project and a stable address.</small></section>':'')+
+ '<div class="bar" style="margin-top:24px"><h2>Create a new profile</h2>'+file('Open saved profile','profile','.json')+'</div><p>You can replace the starter joins with your own. <b>Home-only -R touchpanels such as TSW-1070R cannot run Direct.</b> Check for User Project mode.</p><div class="options">'+
+ card('rf','TSR-302','RF handheld · ER gateway','new302')+card('wifi','TSR-310','Wi-Fi handheld · direct CIP','new310')+card('panel','TSW-752','Wired panel · direct CIP','new752')+card('new','Custom project','Map your own VT Pro-e joins','blank')+'</div>'+btn('← Change processor','step0','action')
+}
+function openProfile(value,target,type,extra){
+ const p=parse(value);
+ if(p?.Version!==1||!Array.isArray(p.Bindings)||!p.Bindings.every(b=>typeof b?.Input==='string')||!p.Name)throw Error('Choose a version 1 profile JSON file.');
+ p.Sources=p.Sources??[{Slot:1,Bank:1}];if(!Array.isArray(p.Sources)||!p.Sources.some(s=>s?.Slot===1))throw Error('A primary source is required.');
+ clearProfile();profile=p;device=type;entry=target;
+ const r=target?.room||extra||{};
+ room={RoomLabel:r.RoomLabel||'',RoomId:r.RoomId||'',SourceName:r.SourceName??'',RemoteIds:r.RemoteIds||'',Address:'',IpId:'',Project:r.Project||''};
+ base={profile:copy(p),room:copy(room)};
+ render(2)
+}
+const sourceName=s=>s.Slot===1?room.SourceName:s.Name;
+function devices(){return home?.rooms.find(r=>String(r.id)===String(room.RoomId))?.devices||[]}
+function roomSources(){
+ if (!entry) return null;
+ if (entry.path !== 'PlatformProfile' || !entry.d.compatible) return [];
+ const first = entry.d.platform.rooms.find(r => r.childId === entry.childId)?.panels[0];
+ if (!first) return [];
+ if (first.ipId === entry.ipId && first.rfId === entry.rfId) return null;
+ const master = parse(first.profileJson);
+ return (master.Sources || []).filter(source => !profile.Sources.some(item => item.Slot === source.Slot));
+}
+function bankLimit(){
+ return entry && (entry.path !== 'PlatformProfile' || Number(entry.d.version?.split('.').pop()) < 10) ? 4 : 32;
+}
+function nextBank(list, slot){
+ const used = new Set(list.map(source => source.Bank));
+ if (!used.has(slot)) return slot;
+ for (let bank = 1; bank <= 32; bank++) {
+  if (!used.has(bank)) return bank;
+ }
+ throw Error('All 32 independent source control sets are in use.');
+}
+const panelIds=Array.from({length:252},(_,i)=>(i+3).toString(16).toUpperCase().padStart(2,'0'));
+function panelIdPicker(title,value,bind){
+ const id=(value||'').toUpperCase();
+ return '<label title="Use the two-digit hexadecimal ID configured on the device.">'+esc(title)+'<select data-bind="'+esc(bind)+'">'+
+ options([['','Choose an ID'],...(id&&!panelIds.includes(id)?[[id,id+' · check ID']]:[]),...panelIds],id)+'</select></label>'
+}
+function gateways(){
+ const known=new Map();
+ for(const p of liveTargets()[0]?.d.platform.rooms.flatMap(r=>r.panels)||[]){
+  if(p.kind==='TSR-302')known.set(p.ipId,p.address)
+ }
+ return known
+}
+function gatewayFields(){
+ const known=gateways(),saved=known.get(room.IpId)===room.Address&&!!room.Address;
+ const list=[['','New gateway'],...[...known].map(([id,address])=>[id,'IP ID '+id+' · '+address])];
+ return '<fieldset style="border:0;padding:0"><legend>RF gateway</legend>'+
+ '<label>Gateway<select data-gateway title="Choose the gateway paired with the remote.">'+options(list,saved?room.IpId:'')+'</select></label>'+
+ (saved?'':field('Gateway IPv4 address',room.Address,'r.Address','placeholder="Gateway LAN address"')+panelIdPicker('Gateway IP ID',room.IpId,'r.IpId'))+
+ '<small>Use the gateway’s master entry for this processor on TCP 49483. Pair remotes on the gateway separately. Only reuse an RF ID on a different gateway.</small></fieldset>'+remotePicker()
+}
+function rfCheck(){
+ if(!panelIds.includes(room.IpId)||!validPanelAddress(room.Address))return 'Choose a gateway IP ID and enter its LAN address.';
+ const used=liveTargets()[0]?.d.platform.rooms.flatMap(r=>r.panels)||[];
+ for(const p of used){
+  if(p.ipId!==room.IpId&&p.address!==room.Address)continue;
+  if(p.kind!=='TSR-302'||p.ipId!==room.IpId||p.address!==room.Address)return 'This address or IP ID belongs to another device.';
+  if(room.RemoteIds.split(',').includes(p.rfId))return 'RF '+p.rfId+' already belongs to a room on this gateway.'
+ }
+ return ''
+}
+function validPanelAddress(addr){
+ return /^\d+\.\d+\.\d+\.\d+$/.test(addr)&&addr.split('.').every(n=>String(+n)===n&&+n<=255)&&
+  ![0,127].includes(+addr.split('.')[0])&&+addr.split('.')[0]<224&&addr!==site?.host
+}
+function remotePicker(){
+ const reserved=new Set((liveTargets()[0]?.d.platform.rooms.flatMap(r=>r.panels)||[]).filter(p=>p.ipId===room.IpId).map(p=>p.rfId));
+ const ids=room.RemoteIds.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
+ return '<fieldset style="border:0;padding:0"><legend>RF IDs</legend>'+
+ ids.map(id=>'<label class="row"><input type="checkbox" style="width:auto" title="Uncheck to remove this remote" checked data-remove-rf="'+esc(id)+'">'+esc(id)+'</label>').join('')+
+ (ids.length>=16?'':'<label>Add remote<select data-add-rf title="Add another remote using this profile">'+options([['','Choose RF ID'],...panelIds.filter(id=>!ids.includes(id)&&!reserved.has(id))],'')+'</select></label>')+'</fieldset>'
+}
+function controlSet(s,i,locked){
+ const bank=s.Bank??0;
+ const list=Array.from({length:bankLimit()+1},(_,n)=>[n,n?'Set '+n:'Disabled']);
+ if(!list.some(([n])=>n===bank))list.push([bank,'Check set '+bank]);
+ return '<label title="Choose a different set for each independently controlled source.">Source control set<select '+(locked?'disabled ':'')+'data-bind="s.'+i+'.Bank">'+options(list,bank)+'</select></label>'
+}
+function homeSource(s,i,locked){
+ const bind=s.Slot===1?'r.SourceName':'s.'+i+'.Name',value=sourceName(s);
+ const list=[...new Set(devices().map(x=>x.name).filter(Boolean))].sort();
+ if(locked||!list.length)return field('Home source',value,bind,locked?'readonly':'placeholder="Exact Home source name"');
+ const custom=!!value&&!list.includes(value);
+ return '<div><label>Home source<select data-home-source="'+esc(bind)+'" title="Use the source name Home shows. Shared equipment may require a different name.">'+
+ options([['','Select a source'],...list.map((x,n)=>[n+1,x]),['manual','Other source…']],custom?'manual':value?list.indexOf(value)+1:'')+
+ '</select></label><label '+(custom?'':'hidden')+'>Source name<input data-bind="'+esc(bind)+'" value="'+esc(value)+'"></label></div>'
+}
+
+function sources(){
+ const missing = roomSources();
+ const add = missing === null ? btn('+ Source','addSource','action')
+  : missing.map(s => btn('+ '+s.Name,'useSource'+s.Slot,'action')).join('');
+ const dev=devices(),rlist=home?.rooms||[];
+ const pick=rlist.length?select('Choose a Home room',[['','Select a room'],...rlist.map(r=>[r.id,r.name])],room.RoomId,'chooseRoom'):'';
+ const t=entry?'<p>'+esc(room.RoomLabel+' · '+entry.targets)+'</p>':pick;
+ return heading('Match the room and sources','Match each VT Pro-e source to the name used in Home. Check the room’s routing before relying on a suggested device.')+
+ '<div class="split"><div><section class="box"><h2>Room and device</h2>'+t+'<div class="fields">'+field('Profile name',profile.Name,'p.Name','maxlength="64"')+
+ (entry?'':select('Device',Object.entries(names),device,'device'))+'</div>'+
+ (entry?'':(!pick?'<div class="fields">'+field('Room name',room.RoomLabel,'r.RoomLabel')+field('Home room ID',room.RoomId,'r.RoomId')+'</div>':'')+
+ '<div class="fields">'+(device==='302'?gatewayFields():field('Panel address',room.Address,'r.Address','placeholder="IPv4"')+panelIdPicker('IP ID',room.IpId,'r.IpId')+(device==='Go'?field('Go project name',room.Project,'r.Project','placeholder="Project basename without extension"'):''))+'</div>')+
+ '</section><section class="box" style="margin-top:16px"><div class="bar"><h2>Sources</h2>'+add+'</div>'+
+ profile.Sources.map((s,i)=>'<div class="item"><div class="bar"><span class="tag">'+(s.Slot===1?'Primary':'Source '+s.Slot)+'</span>'+
+ ((!entry||!base.profile.Sources.some(x=>x.Slot===s.Slot))&&s.Slot!==1?btn('Remove','delSource'+i,'action'):'')+'</div><div class="fields">'+homeSource(s,i,entry && !(s.Slot>1 && missing===null && (!base.profile.Sources.some(x=>x.Slot===s.Slot) || entry.d.platform.rooms.find(r=>r.childId===entry.childId)?.panels.length===1)))+
+ field('Page join',s.PageJoin||'','s.'+i+'.PageJoin','type="number" min="1" max="32768" placeholder="Optional"')+'</div><details><summary>Advanced routing</summary><div class="fields">'+
+ (s.Slot>1&&(!entry||entry.path==='PlatformProfile')?'<label><input style="width:auto" type="checkbox" data-bind="s.'+i+'.ControlOnly" '+(s.ControlOnly?'checked':'')+'> Controls only on this panel</label><small>Open the controls without selecting a Home source or turning on the TV.</small>':'')+
+ controlSet(s,i,entry && (missing!==null || base.profile.Sources.some(x=>x.Slot===s.Slot)))+
+ field('Feedback join',s.FeedbackJoin||'','s.'+i+'.FeedbackJoin','type="number" placeholder="Optional"')+
+ field('Selector item',s.Slot===1?profile.SelectedItem||'':s.Item||'',s.Slot===1?'p.SelectedItem':'s.'+i+'.Item','type="number" placeholder="Optional"')+'</div><small>0 disables source commands. Use a different control set from 1 to '+bankLimit()+' for each independently controlled source.</small></details></div>').join('')+'</section></div>'+
+ '<aside><div class="box"><span class="eyebrow">VT Pro-e</span><h2>Check your joins</h2><p>Read an editable .vtp for join suggestions. The original stays unchanged. Check the targets and feedback in SIMPL before mapping. Logic is not imported.</p>'+file('Choose project','vt','.vtp')+
+ (vt?'<div class="note">'+esc(vt.file)+'<br>'+esc(vt.model)+' · '+vt.list.size+' candidates</div>':'')+
+ '<div class="fields">'+field('Main page join',profile.MainJoin||'','p.MainJoin','type="number" placeholder="Optional"')+field('Selector ID',profile.SelectorId||'','p.SelectorId','type="number" placeholder="Optional"')+'</div><small>Page joins let panels follow other controllers. Verify their meaning in VT Pro-e.</small>'+
+ field('Controls offline join',profile.ControlOfflineJoin||'','p.ControlOfflineJoin','type="number" min="1" max="32768" placeholder="Optional"')+
+ '<small>Use the digital visibility join of the red warning on each source page. Leave blank to disable.</small></div>'+
+ (entry?'<div class="note">This edit keeps the existing room and source assignments. Other profiles will be preserved.</div>':'<div class="note">The driver also needs connection settings and action assignments in Home. Assign an IP panel to a commissioned room on the review screen.</div>')+
+ (dev.length?'<details class="box"><summary>Room devices ('+dev.length+')</summary>'+dev.map(d=>'<div class="item">'+esc(d.name)+'<br><small>'+esc(d.model)+'</small></div>').join('')+'</details>':'')+'</aside></div>'+foot('Map buttons')
+}
+function nice(a){return a==='SelectSource'?room.SourceName||'Select primary source':a==='TogglePower'?'Power toggle':a.replace(/^Local\./,'').replace(/([a-z])([A-Z0-9])/g,'$1 $2')}
+function buttons(){
+ const acts=[['','None'],...actions.filter(a=>a!=='SelectSource').sort().map(a=>[a,nice(a)]),...profile.Sources.map(s=>[s.Slot===1?'SelectSource':'Route.'+s.Slot,'Select '+sourceName(s)]),...new Set(profile.Bindings.flatMap(b=>[b.Press,b.Release]).filter(a=>a?.startsWith('Local.')))];
+ const act=(title,val,k)=>select(title,acts.some(a=>(Array.isArray(a)?a[0]:a)===val)||!val?acts:[...acts,val],val||'',k);
+ return heading('Map the controls','Choose what happens when a button is pressed, held or released. Use the search box to find an existing assignment.')+
+ '<section class="box"><div class="bar"><h2>'+profile.Bindings.length+' button assignments</h2><input id="filter" type="search" aria-label="Find a button" placeholder="Find a join or action" style="max-width:260px">'+btn('+ Button','add','primary')+'</div>'+
+ '<p><small>K = physical key &nbsp; · &nbsp; D = digital join &nbsp; · &nbsp; S = Smart Object and item, e.g. S1002.2</small></p>'+
+ '<datalist id="joins">'+[...(vt?.list.keys()||[])].filter(s=>/^D\d+$/.test(s)).map(s=>'<option>'+esc(s)+'</option>').join('')+'</datalist><div class="list" id="matches">'+profile.Bindings.map((b,i)=>{
+ const k='b.'+i+'.';return '<div class="mapping">'+field('Input',b.Input,k+'Input','list="joins" placeholder="D217"')+act('On press',b.Press,k+'Press')+act('On release',b.Release,k+'Release')+whenPicker(k+'When',b.When||'Always')+'<button aria-label="Remove binding '+(i+1)+'" data-do="del'+i+'">×</button></div>'}).join('')+'</div>'+
+ '<p id="none" hidden>No matching controls.</p><label style="margin-top:15px"><input type="checkbox" data-bind="p.VolumeRepeat" '+(profile.VolumeRepeat?'checked':'')+'> Repeat volume while held</label></section>'+
+ '<details class="box" style="margin-top:18px"><summary>Feedback and app grids</summary><p>Load a profile with playback joins and app grids to match your VT Pro-e project. Stage the icon PNGs in the room installer. Advanced exposes app events for programming.</p>'+file('Import feedback and app grids','feedback','.json')+
+ [...(profile.Outputs||[]),...(profile.Playback?.Outputs||[]),...(profile.Players||[]).flatMap(a=>a.Outputs||[])].map(a=>'<div class="bar item"><span>'+esc(a.Field)+'</span><strong>'+esc(a.Join)+'</strong></div>').join('')+
+ (profile.Grids||[]).map(g=>'<p>Source '+esc(g.Slot)+' · '+esc(g.Icons?.length)+' app assignments</p>').join('')+'</details>'+foot('Review changes')
+}
+function checkProfile(){
+ const err=[],valid=(v,max)=>Number.isInteger(v)&&v>=1&&v<=max;
+ if(device==='Go'&&!/^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$/.test(room.Project||''))err.push('Use a Go project name with 1–63 letters, digits, underscores or hyphens. Start with a letter or digit.');
+ if(!profile.Name.trim()||profile.Name.length>64)err.push('Give the profile a name of up to 64 characters.');
+ if(!entry){
+ if(!room.RoomLabel.trim()||room.RoomLabel.length>40||!valid(Number(room.RoomId),2147483647))err.push('Select a room or enter its name and Home ID.');
+ const ids=(device==='302'?room.RemoteIds:room.IpId).split(',').map(k=>k.trim().toUpperCase());
+ if(ids.length>16||new Set(ids).size!==ids.length||ids.some(k=>!/^\w{2}$/.test(k)||!/^[0-9A-F]+$/.test(k)||!valid(parseInt(k,16)-2,252)))err.push('Use unique two-digit hexadecimal IDs from 03 to FE.');
+ if(device==='302'&&(liveTargets().length||room.IpId||room.Address)){const issue=rfCheck();if(issue)err.push(issue)}
+ if(device!=='302'&&(ids.length!==1||!/^\d+\.\d+\.\d+\.\d+$/.test(room.Address)||room.Address.split('.').some(n=>String(+n)!==n||+n>255)||[0,127].includes(+room.Address.split('.')[0])||+room.Address.split('.')[0]>=224))err.push('Enter one panel IP ID and a valid LAN address.');
+ }
+ let seen=new Set([17229,17230,17547]),keys=new Set(),names=new Set(),items=new Set();
+ function join(j){if(j&&!valid(j,32768))err.push('Page and feedback joins must be between 1 and 32768.');else if(j&&seen.has(j))err.push('Digital join '+j+' is reserved or repeated.');else if(j)seen.add(j)}
+ join(profile.MainJoin);
+ join(profile.ControlOfflineJoin);
+ if(profile.ControlOfflineJoin){
+ const key='D'+profile.ControlOfflineJoin;
+ const feedback=[...(profile.Outputs||[]),...(profile.Playback?.Outputs||[]),...(profile.Players||[]).flatMap(a=>a.Outputs||[])];
+ if(feedback.some(o=>o.Join===key))err.push('The controls offline join already has feedback assigned.');
+ }
+ if(!!profile.SelectedItem!==!!profile.SelectorId||profile.SelectorId&&!valid(profile.SelectorId,65535)||profile.SelectorId&&profile.SelectorId===profile.InactiveWidget)err.push('Use a unique selector ID and a primary item together, or leave both blank.');
+ for(const s of profile.Sources){
+ const name=sourceName(s)?.trim().toLowerCase();
+ if(!name||name.length>96||names.has(name))err.push('Give each source a different Home name, up to 96 characters.');names.add(name);
+ if(!valid(s.Slot,32)||!valid((s.Bank??0)+1,bankLimit()+1))err.push('Review the source slot or control set.');
+ if(s.ControlOnly && (s.Slot===1||!s.Bank||!s.PageJoin||device==='302'||(entry&&entry.path!=='PlatformProfile')))err.push('Controls only needs a secondary IP panel source, page join and control set on the platform.');
+ const i=s.Slot===1?profile.SelectedItem:s.Item;
+ if(i&&(!profile.SelectorId||!valid(i,65535)||items.has(i)))err.push('Check selector items. Each must be unique and requires a selector ID.');items.add(i);
+ join(s.PageJoin);join(s.FeedbackJoin)
+ }
+ if(!profile.Bindings.length||profile.Bindings.length>256)err.push('Map 1 to 256 buttons.');
+ for(const b of profile.Bindings){
+ const k=b.Input,m=/^(?:[KD]|S([1-9]\d{0,4})\.)([1-9]\d{0,4})$/.exec(k);
+ if(!m||+m[2]>32768||+m[1]>65535||+m[1]===profile.InactiveWidget||keys.has(k))err.push('Check input '+(k||'(empty)')+'. Enter one unique button per row.');
+ keys.add(k);
+ if(!b.Press&&!b.Release)err.push('Choose an action for '+k+'.');
+ for(const a of [b.Press,b.Release].filter(Boolean)){
+ if(a==='Main'&&!profile.MainJoin)err.push('Main needs a page join.');
+ if(!actions.includes(a)&&!/^Local\..{1,58}$/.test(a)&&!profile.Sources.some(s=>a==='Route.'+s.Slot))err.push('Unknown or missing action '+a+' for '+k+'.');
+ }
+ }
+ if(str(profile).length>16384)err.push('Profile exceeds 16,384 characters.');
+ return [...new Set(err)]
+}
+function envelope(){
+ const raw=entry&&str(base.profile)===str(profile)?entry.value:str(profile);
+ if(!entry)return device==='302'?{RoomId:String(room.RoomId),RoomLabel:room.RoomLabel,SourceName:room.SourceName,RemoteIds:room.RemoteIds,FeedbackIds:room.RemoteIds,ProfileJson:raw}:
+ {RoomId:String(room.RoomId),RoomLabel:room.RoomLabel,SourceName:room.SourceName,PanelEntry:{Project:device==='Go'?room.Project:undefined,Kind:device==='310'?'TSR-310':device==='Go'?'Go':'Touchpanel',Room:Number(room.RoomId),IpId:room.IpId,Address:room.Address,ProfileJson:raw}};
+ if(raw===entry.value)return {};
+ return {PlatformProfile:{
+  parentId:entry.d.id,childId:entry.childId,location:entry.room.RoomId,ipId:entry.ipId,...(entry.rfId?{rfId:entry.rfId}:{}),
+  address:entry.address,revision:entry.d.platform.revision,profileJson:raw
+ }};
+}
+function review(){
+ const errs=checkProfile(),key=entry?.path;
+ const changes=[];
+ for(const k of new Set([...Object.keys(base.profile),...Object.keys(profile)])){
+ if(str(profile[k])!==str(base.profile[k]))changes.push(k==='Bindings'?'Button assignments':k==='Sources'?'Source mapping':k);
+ }
+ const diff=entry?changes.join(', ')||'No changes':'New profile';
+ const warn=entry?'Live updates affect one saved profile. Exported plans are intended for review only.':'This is a new profile. Confirm the source slots and control sets match the room before adding a panel.';
+ return heading('Review the installation','Check the destination and impact. Changes to Home require confirmation.')+
+ '<div class="split"><section class="box"><span class="eyebrow">'+esc(names[device])+'</span><h2>'+esc(profile.Name)+'</h2>'+
+ [['Processor',site?.name||'Offline'],['Room',room.RoomLabel+'  ·  '+room.RoomId],['Applies to',entry?.targets||(device==='302'?(room.IpId?'Gateway '+room.IpId+' · '+room.Address+' · ':'')+'RF '+room.RemoteIds:room.Address+' · IP '+room.IpId)],['Controls',profile.Bindings.length+' assignments'],['Changes',diff],['Destination',key||(device==='302'?'Room profile':'New panel entry')]].map(([a,b])=>'<div class="bar item"><span>'+a+'</span><strong>'+esc(b)+'</strong></div>').join('')+
+ '<div class="warn">'+esc(warn)+'</div></section><aside class="box"><h2>Profile checks</h2>'+
+ (errs.length?'<div class="error">'+errs.map(esc).join('<br>')+'</div>':'<div class="tag">Basic checks passed</div>')+
+ '<p style="margin-top:14px">Verify these routes and event assignments in Home.</p>'+profile.Sources.map(s=>'<div class="bar item"><strong>'+esc(sourceName(s))+'</strong><small>'+(s.ControlOnly?'Controls only · ':'')+'Bank '+esc(s.Bank||0)+' · '+(s.PageJoin?'D'+esc(s.PageJoin):'No page link')+'</small></div>').join('')+
+ (vt?'<p>Project scan · '+vt.list.size+' candidate joins. Confirm Smart Object items and physical keys manually.</p>':'')+'</aside></div>'+
+ liveControls(errs)+
+ (entry?.path==='PlatformProfile'&&writable(entry.d)&&entry.d.platform.rooms.reduce((n,r)=>n+r.panels.length,0)>1?
+ '<details><summary>Remove assignment</summary><p>Save the original profile first. Removing this assignment reconnects the other panels.</p>'+btn('Unassign panel','detach:'+entry.d.id)+'</details>':'')+
+ '<section class="box"><h2>Save for commissioning</h2><p>Save profile JSON for editing, or export the installation plan with the destination and driver fields. Keep these files private.</p>'+
+ (entry?'<p>Export checks the live configuration again. Use the plan as a change record, not a driver package.</p>':'')+
+ '<div class="row">'+(entry?btn('Save original profile','original'):'')+btn('Export plan','plan')+'</div></section>'+foot()
+}
+let project={schema:"TouchpanelDirect.design.v1",processor:null,rooms:[]},active=0;
+function designErrors(p){
+ const issues=[],seenId=new Set(),seenIp=new Set(),addr=new Set(),peerIds=new Map();
+ if(p.schema!=="TouchpanelDirect.design.v1"||!Array.isArray(p.rooms))throw Error('Choose a Touchpanel Direct design file.');
+ if(!p.rooms.length)issues.push("Add at least one room.");
+ for(const [i,r] of p.rooms.entries()){
+  const title=r.name||"Room "+(i+1);
+  if(!r.name||!Number.isInteger(+r.id)||+r.id<=0||seenId.has(+r.id))issues.push(title+" needs a name and unique Home ID.");seenId.add(+r.id);
+  if(!Array.isArray(r.devices)||!Array.isArray(r.panels))throw Error('Missing room device lists.');
+  if(!r.panels.length)issues.push(title+" has no control panel.");
+  const used=new Set();
+  for(const panel of r.panels){
+   const id=panel.id?.trim().toUpperCase()||'';
+   const rf=panel.kind==='302';
+   if(rf){
+    const gateway=(panel.gatewayId||'').toUpperCase();
+    const address=panel.address||'';
+    if(!panelIds.includes(gateway)||!validPanelAddress(address))issues.push(title+" needs a gateway IP ID and LAN address.");
+    if(peerIds.has(gateway)?peerIds.get(gateway)!==address:seenIp.has('IP'+gateway)||addr.has(address))
+     issues.push(title+" has a conflicting gateway address or IP ID.");
+    peerIds.set(gateway,address);
+    seenIp.add('IP'+gateway);
+    addr.add(address);
+   }
+   const k=rf?'RF'+panel.gatewayId?.toUpperCase()+'/'+id:'IP'+id;
+   if(!/^[0-9A-F]{2}$/.test(id)||parseInt(id,16)<3||parseInt(id,16)>254||seenIp.has(k))issues.push(title+" needs a unique "+(rf?'RF':'IP')+" ID (03–FE).");
+   seenIp.add(k);
+   if(!rf){const a=panel.address||'';if(!/^\d+\.\d+\.\d+\.\d+$/.test(a)||a.split('.').some(x=>String(+x)!==x||+x>255)||+a.split('.')[0]>=224||[0,127].includes(+a.split('.')[0])||addr.has(a))issues.push(title+" needs a unique panel address.");addr.add(a)}
+   if(!panel.layout)issues.push(title+" needs a layout name.");
+  }
+  if(!r.devices.length)issues.push(title+" has no equipment.");
+  for(const dev of r.devices){
+   if(!dev.name||!dev.role||!dev.label)issues.push(title+" has incomplete equipment details.");
+   if(dev.role==='Source'){
+    const key=dev.label.trim().toLowerCase();
+    if(used.has(key))issues.push(title+" has two sources labelled "+dev.label+".");used.add(key);
+   }
+  }
+ }
+ return [...new Set(issues)]
+}
+function limits(p){
+ const flags=[];
+
+
+ for(const r of p.rooms){
+ const n=r.devices.filter(d=>d.role==='Source').length;
+
+ if(n>32)flags.push(r.name+' exceeds the 32-source profile limit.');
+
+ }
+ return flags
+}
+function newRoom(h){return {id:h?.id||'',name:h?.name||'',panels:[],devices:[]}}
+function design(){
+ const r=project.rooms[active],dev=home?.rooms.find(h=>+h.id===+r?.id)?.devices||[],all=project.rooms.reduce((n,x)=>n+x.devices.length,0);
+ const avail=(home?.rooms||[]).filter(h=>!project.rooms.some(x=>+x.id===+h.id));
+ return heading('Plan the rooms','Give each room its own panels, sources and equipment. Reuse a layout name where the interface is the same.')+
+ '<div class="bar"><span class="tag">'+project.rooms.length+' rooms · '+all+' devices</span><div class="row">'+file('Open design','design','.json')+btn('Save design','saveDesign','primary')+'</div></div>'+
+ '<div class="split" id="planning"><aside><section class="box"><h2>Rooms</h2>'+
+ project.rooms.map((a,i)=>'<button style="width:100%;margin:5px 0;text-align:left" class="'+(active===i?'primary':'')+'" data-do="room'+i+'">'+esc(a.name||'Untitled')+' · '+a.devices.length+'</button>').join('')+
+ (avail.length?'<div class="item"><label>Add from Home<select id="more">'+options(avail.map(h=>[h.id,h.name]))+'</select></label>'+btn('+ Add room','fromHome','action')+btn('Add all rooms','allRooms','action')+'</div>':'')+
+ btn('+ Manual room','manual','action')+'</section><div class="note">Design only. The platform supports 32 independently controlled sources per room.</div>'+btn('← Profiles','step1')+'</aside><div>'+
+ (!r?'<div class="box">Add a room to begin.</div>':'<section class="box"><div class="bar"><h2>'+esc(r.name||'New room')+'</h2>'+btn('Remove room','dropRoom','action')+'</div><div class="fields">'+field('Room name',r.name,'design.name')+field('Home room ID',r.id,'design.id')+'</div></section>'+
+ '<section class="box" style="margin-top:16px"><div class="bar"><h2>Control panels</h2>'+btn('+ Panel','panel')+'</div><datalist id="layouts">'+[...new Set(project.rooms.flatMap(x=>x.panels.map(a=>a.layout)))].map(n=>'<option>'+esc(n)+'</option>').join('')+'</datalist>'+
+ r.panels.map((p,i)=>'<div class="item"><div class="fields">'+select('Model',Object.entries(names),p.kind,'panel.'+i+'.kind')+field('Layout name',p.layout,'panel.'+i+'.layout','list="layouts"')+panelIdPicker(p.kind==='302'?'RF ID':'IP ID',p.id,'panel.'+i+'.id')+(p.kind==='302'?panelIdPicker('Gateway IP ID',p.gatewayId,'panel.'+i+'.gatewayId')+field('Gateway IPv4 address',p.address,'panel.'+i+'.address'):field('IP address',p.address,'panel.'+i+'.address'))+'</div>'+btn('Remove','dropPanel'+i,'action')+'</div>').join('')+'</section>'+
+ '<section class="box" style="margin-top:16px"><div class="bar"><h2>Equipment</h2>'+btn('+ Device','equipment')+'</div><p>Choose a Home device or enter its name. The label is what the customer should see.</p>'+
+ r.devices.map((x,i)=>'<div class="item"><div class="fields">'+select('Role',['Source','Display','Audio','Switcher','Lighting','Climate','Shades','Other'],x.role,'equipment.'+i+'.role')+field('Screen label',x.label,'equipment.'+i+'.label')+field('Device name',x.name,'equipment.'+i+'.name')+'</div><div class="bar"><small>'+esc(x.homeId?'Home ID '+x.homeId+' · '+x.model:'Manual entry')+'</small>'+btn('Remove','dropEquipment'+i,'action')+'</div></div>').join('')+
+ (dev.length?'<div class="item"><label>Available in Home<select id="devpick">'+options(dev.map((a,i)=>[i,a.name+' · '+a.id]))+'</select></label>'+btn('+ Use selected device','useDevice','action')+'</div>':'')+'</section>')+
+ '<div class="box" style="margin-top:16px"><h2>Design checks</h2><div id="designcheck"></div></div></div></div>'
+}
+function checkDesign(){
+ let a=designErrors(project),b=limits(project);
+ $('designcheck').innerHTML=(!a.length?'<span class="tag">Inventory complete</span>':'<div class="note">'+a.map(esc).join('<br>')+'</div>')+(b.length?'<div class="warn">'+b.map(esc).join('<br>')+'</div>':'')+'<small>Check actual routes, control actions and panel joins during commissioning.</small>'
+}
+function designAction(c){
+ const r=project.rooms[active];
+ if(c==='design'){project={schema:"TouchpanelDirect.design.v1",processor:site?.host||null,rooms:[]};active=0}
+ else if(c==='saveDesign'){save(project,'Touchpanel-Design');return true}
+ else if(c.startsWith('room'))active=+c.slice(4);
+ else if(c==='manual'||c==='allRooms'||c==='fromHome'){
+  active=project.rooms.length;
+  if(c==='manual')project.rooms.push(newRoom());
+  else for(const h of home.rooms)if(!project.rooms.some(x=>+x.id===h.id)&&(c==='allRooms'||h.id===+$('more').value))project.rooms.push(newRoom(h))
+ }
+ else if(c==='dropRoom'){if(!confirm('Remove this room from the design?'))return true;project.rooms.splice(active,1);active=Math.max(0,active-1)}
+ else if(c==='panel')r.panels.push({kind:'310',layout:'TSR-310',id:'',address:''});
+ else if(c==='useDevice'||c==='equipment'){
+  const d=c==='useDevice'?home.rooms.find(h=>+r.id===h.id).devices[+$('devpick').value]:null;
+  if(d&&r.devices.some(x=>x.homeId===d.id))throw Error('That device is already listed in this room.');
+  r.devices.push({role:'Source',label:d?.name||'',name:d?.name||'',homeId:d?.id||null,model:d?.model||''})
+ }
+ else if(c.startsWith('dropPanel'))r.panels.splice(+c.slice(9),1);
+ else if(c.startsWith('dropEquipment'))r.devices.splice(+c.slice(13),1);
+ else return false;
+ if(c!=='design'&&!c.startsWith('room'))edit();
+ const top=scrollY;render(5);if(c!=='design')scrollTo(0,top);return true
+}
+
+function render(n=step){
+ step=n;msg();$('site').textContent=site?site.name+'  ·  '+site.host:step?'Offline project':'Choose processor';
+ document.querySelector('nav').innerHTML=(n===5?['Processor','Profiles','Room design']:labels).map((l,i)=>'<button '+((i===n||n===5&&i===2)?'aria-current="step"':'')+' data-do="step'+i+'" '+(i>n||n===5&&i===2?'disabled':'')+'><b>'+(i<n?'✓':i+1)+'</b>'+l+'</button>').join('');
+ $screen.innerHTML=[processor,choose,sources,buttons,review,design][n]();if(n===5)checkDesign();
+ if(step===4){const bad=!!document.querySelector('.error');$screen.querySelector('[data-do=save]').disabled=bad;$screen.querySelector('[data-do=plan]').disabled=bad||!!entry&&!Object.keys(envelope()).length}
+ scrollTo(0,0)
+}
+function save(value,file){
+ const link=document.createElement('a');link.download=file+'.json';
+ link.href=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'}));
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+function draft(){
+ const fields=envelope();
+ if(!entry&&device==='302'&&room.IpId)return {schema:'TouchpanelDirect.rf-plan.v1',processor:site?.host||null,location:+room.RoomId,source:room.SourceName,gateway:{ipId:room.IpId,address:room.Address,port:49483},rfIds:room.RemoteIds.split(','),profile:copy(profile)};
+ return {schema:'TouchpanelDirect.plan.v1',mode:entry?'edit':'new',processor:site?.host||null,instance:entry?.d.id||null,version:entry?.d.version||null,rooms:[{id:String(room.RoomId),name:room.RoomLabel,primary:room.SourceName,devices:[{type:names[device],target:entry?.targets||room.RemoteIds||room.IpId,profile:copy(profile)}]}],...(entry?.path==='PlatformProfile'?{schema:'TouchpanelDirect.platform-edit.v1',platformEdit:fields.PlatformProfile}:{assignment:fields})}
+}
+async function verifyCurrent(){
+ if(!entry)return;
+ const fresh=await api('read/'+site.index),same=fresh.drivers.find(d=>d.id===entry.d.id);
+ if(!same||same.platform?.revision!==entry.d.platform?.revision||same.model!==entry.d.model||same.version!==entry.d.version||Object.keys({...entry.d.values,...same.values}).some(k=>same.values[k]!==entry.d.values[k]))throw Error('The driver or its profile settings changed in Home. Save your draft, reopen the installation and review the new settings.');
+}
+async function command(c){
+ if(busy)return;
+ if(c==='addProcessor')return addProcessor();
+ if(c==='cancelProcessor')return render(0);
+ if(c==='quitInstaller'){
+  if(!confirm('Close Touchpanel Direct? Save your changes first. This closes all tabs for this session.'))return;
+  await api('quit');dirty=false;document.body.innerHTML='<main><h1>Installer closed</h1><p>You can close this browser tab.</p></main>';return
+ }
+ if(['migrateSave','migrateFill','migrateRestore'].includes(c))return migration(c);
+ if(c==='firstPlatform')return installFirst();
+ if(/^(checkvtz|loadvtz):/.test(c))return deployProject(...c.split(':'));
+ if(c==='bindingHelp')return bindingHelp();
+ if(/^(audit|remember|repair):/.test(c))return auditRoom(...c.split(':'));
+ if(/^(inspect|bind):/.test(c))return bindPanel(...c.split(':'));
+ if(/^(basic|advanced|addroom|panel|remote|place|apply|detach):/.test(c))return commission(c);
+ if(c.startsWith('step')){
+ const n=+c.slice(4);if(n===step)return;
+ if(n<2&&dirty&&!confirm('Leave this profile and discard your unsaved edits?'))return;
+ if(n<2)clearProfile();if(!n){home=site=null;entries=[]}render(n);return
+ }
+ if((c==='design'||step===5)&&designAction(c))return;
+ if(c==='offline'){home=site=null;entries=[];render(1);return}
+ if(c==='reload'||c.startsWith('site')){
+ const selected=c==='reload'?site:sites[+c.slice(4)];msg('Reading '+selected.name+'…',false);
+ const h=await api('read/'+selected.index),found=catalogue(h);home=h;entries=found;site=selected;render(1);return
+ }
+ if(c.startsWith('open')){const e=entries[+c.slice(4)];openProfile(e.value,e,e.type);return}
+ if(c.startsWith('new')){const t=c.slice(3);openProfile(templates[t],null,t);return}
+ if(c==='blank'){openProfile({Version:1,Name:'Custom media',MainJoin:0,Sources:[{Slot:1,Bank:1}],Bindings:[]},null,'752');return}
+ if(c.startsWith('useSource')){
+  const source = roomSources()?.find(s => s.Slot === Number(c.slice(9)));
+  if (!source) throw Error('Refresh the room source list.');
+    const added = {Slot:source.Slot, Name:source.Name, Bank:source.Bank};
+  if (source.ControlOnly) added.ControlOnly = true;
+  profile.Sources.push(added);
+  edit();
+  render();
+  return
+ }
+ if(c==='addSource'){
+ if (roomSources() !== null) throw Error('Add new sources on the first panel in this room.');
+ const list=profile.Sources;let n=2;while(list.some(s=>s.Slot===n))n++;
+ if(n>32)throw Error('All 32 source slots are in use.');list.push({Slot:n,Name:'',Bank:nextBank(list,n)});edit();render();return
+ }
+ if(c.startsWith('delSource')){const i=+c.slice(9),slot=profile.Sources[i].Slot;
+ if(!confirm('Remove this source and its selection buttons?'))return;
+ profile.Sources.splice(i,1);profile.Bindings=profile.Bindings.filter(b=>![b.Press,b.Release].includes('Route.'+slot));edit();render();return}
+ if(c==='add'||c.startsWith('del')){
+ const prev=$('matches').scrollTop;
+ if(c==='add')profile.Bindings.unshift({Input:''});else profile.Bindings.splice(+c.slice(3),1);
+ edit();render();$('matches').scrollTop=c==='add'?0:prev;if(c==='add')$('matches').querySelector('input').focus();return
+ }
+ const fileName=profile.Name.replace(/[^a-z0-9_-]+/ig,'-');
+ if(c==='original')return save(entry.value,fileName+'-original');
+ if(c==='save')return save(profile,fileName);
+ if(c==='plan'){const at=revision;msg('Checking the installation…',false);await verifyCurrent();if(at!==revision||step!==4)throw Error('Please review the latest edits.');save(draft(),fileName+'-plan');msg('Exported a commissioning plan. Home is unchanged.',false)}
+}
+document.addEventListener('click',async e=>{
+ const c=e.target.closest('[data-do]')?.dataset.do||(e.target.id==='site'?'step0':null);if(!c||busy)return;
+ try{const pending=command(c);busy=true;await pending}catch(ex){msg(ex.message)}finally{busy=false}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.hasAttribute('data-gateway')){
+  room.IpId=t.value;room.Address=gateways().get(t.value)||'';room.RemoteIds='';edit();render();return
+ }
+ if(t.hasAttribute('data-add-rf')||t.hasAttribute('data-remove-rf')){
+  const ids=room.RemoteIds.split(',').map(x=>x.trim().toUpperCase()).filter(x=>x&&x!==t.dataset.removeRf);
+  if(t.hasAttribute('data-add-rf')&&panelIds.includes(t.value)&&ids.length<16)ids.push(t.value);
+  room.RemoteIds=[...new Set(ids)].join(',');edit();render();return
+ }
+ if(t.dataset.homeSource){
+  const input=t.closest('div').querySelector('input');
+  input.parentElement.hidden=t.value!=='manual';
+  if(t.value==='manual'){input.focus();input.select();return}
+  input.value=t.value?t.selectedOptions[0].textContent:'';
+  input.dispatchEvent(new Event('input',{bubbles:true}));return
+ }
+ if(t.dataset.bindingfilter!=null||t.dataset.decision!=null)return filterBindings(t.closest('[id^=report]'));
+ if(t.dataset.slot!=null){const box=t.closest('details');actionReviews.delete(+box.id.slice(7));$('preview'+box.id.slice(7)).innerHTML='';return}
+ if(t.id==='filter'){const term=t.value.toLowerCase().replace(/\s/g,'');let count=0;
+ document.querySelectorAll('.mapping').forEach((row,i)=>{const ok=Object.values(profile.Bindings[i]).join('').toLowerCase().includes(term);row.style.display=ok?'':'none';if(ok)count++});$('none').hidden=!!count;return}
+ if(!t.dataset.bind)return;
+ const [type,k,field]=t.dataset.bind.split('.');edit();
+ if(step===5){
+ const r=project.rooms[active];
+ if(type==='design'){r[k]=t.value;if(k==='id')r.devices.forEach(d=>{d.homeId=null;d.model=''})}
+ else {const row=(type==='panel'?r.panels:r.devices)[k];row[field]=t.value;if(field==='name'){row.homeId=null;row.model=''}if(field==='kind'){row.layout=names[t.value];if(t.value==='302'||row.gatewayId)row.address='';delete row.gatewayId;render(5)}}
+ checkDesign();return}
+ if(type==='r'&&k==='IpId'&&device==='302'){room.IpId=t.value;render();return}
+ if(type==='device'){if((device==='302')!==(t.value==='302')){room.IpId='';room.Address='';room.RemoteIds=''}device=t.value;render();return}
+ if(type==='chooseRoom'){const r=home.rooms.find(r=>String(r.id)===t.value);room.RoomId=t.value;room.RoomLabel=r?.name||'';const liveRoom=liveTargets()[0]?.r;if(liveRoom?.source)room.SourceName=liveRoom.source;render();return}
+ let obj=type==='r'?room:type==='p'?profile:type==='s'?profile.Sources[k]:profile.Bindings[k];
+ let prop=field||k;
+ let value=t.type==='number'||prop==='Bank'?Number(t.value):t.type==='checkbox'?t.checked:t.value;
+ if(type==='b'&&prop==='Input')value=value.trim().toUpperCase();
+ if(type==='b'&&!value&&prop!=='Input')delete obj[prop];else obj[prop]=value;
+ if(prop==='SelectedItem'&&profile.Sources.find(s=>s.Slot===1)?.Item)profile.Sources.find(s=>s.Slot===1).Item=value
+});
+document.addEventListener('change',async e=>{
+ if(e.target.dataset.assets){
+  const field=e.target,files=Array.from(field.files||[]),target=site;
+  field.value='';
+  if(busy||!files.length||!writable(home.drivers.find(d=>d.id===Number(field.dataset.assets))))return;
+  const bytes=files.reduce((n,f)=>n+f.size,0);
+  if(bytes>100663296||files.length>1024)return msg('Choose up to 96 MiB and 1,024 files at a time.');
+  if(!confirm('Add '+files.length+' files to '+target.name+' ('+target.host+')? Existing files are preserved.\n'+files.slice(0,8).map(f=>f.name).join('\n')+(files.length>8?'\n…':'')))return;
+  busy=true;
+  try{
+   const body=new FormData();
+   for(const item of files)body.append('asset',item);
+   const response=await fetch('/assets/'+target.index,{method:'POST',headers:{'X-Setup':key},cache:'no-store',body});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(result.detail||'Check the site files and connection.');
+   msg('Verified '+result.verified+' files on '+target.name+' and added '+result.added+'.',false);
+  }catch(err){msg(err.message)}finally{busy=false}
+  return
+ }
+ const id=e.target.dataset.vtz;
+ if(id){projectReviews.delete(id);$('result-'+id).innerHTML='';$('old-'+id).disabled=$('first-'+id).checked;return}
+ const f=e.target.files?.[0];if(!f)return;
+ try{if(f.size>64000000)throw Error('Choose a file under 64 MB.');
+ if(e.target.dataset.file==='feedback'){
+  const source=JSON.parse(await f.text());
+  if(source.Version!==1)throw Error('Choose a version 1 profile with feedback fields.');
+  const parts=['Playback','Players','Grids','Outputs','ControlOfflineJoin'].filter(k=>Object.hasOwn(source,k));
+  if(!parts.length)throw Error('This profile has no feedback settings.');
+  if(!confirm('Replace '+parts.join(', ')+' in the draft? Your input bindings and source list stay unchanged.'))return;
+  if(parts.some(k=>k==='Playback'||k==='Players')){delete profile.Playback;delete profile.Players}
+  for(const k of parts)profile[k]=copy(source[k]);
+  dirty=true;render(3);return
+ }
+ if(e.target.dataset.file==='design'){const x=JSON.parse(await f.text());designErrors(x);if(x.processor!==(site?.host||null))throw Error('Open the matching processor before loading this design.');if(dirty&&!confirm('Replace this draft with the saved design?'))return;project=x;active=0;dirty=false;render(5);return}
+ if(e.target.dataset.file==='vt'){vt={file:f.name,...scanVT(new Uint8Array(await f.arrayBuffer()))};render(2);
+ const model=vt.model;msg('Found '+vt.list.size+' candidate joins for '+model+'. The scan does not change your bindings.',false)}
+ else{
+  const x=JSON.parse(await f.text());
+  const saved=x.schema==='TouchpanelDirect.plan.v1'||x.schema==='TouchpanelDirect.platform-edit.v1'?x.rooms?.[0]?.devices?.[0]:null;
+  const data=saved?.profile||(x.schema==='TouchpanelDirect.rf-plan.v1'?x.profile:x);
+  const kind=Object.keys(names).find(k=>names[k]===saved?.type)||(x.schema==='TouchpanelDirect.rf-plan.v1'?'302':/310/.test(data.Name)?'310':/302/.test(data.Name)?'302':'752');
+  openProfile(data,null,kind)
+ }
+ }catch(ex){msg('Cannot open this file. '+ex.message)}finally{e.target.value=''}
+});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
+async function start(){try{if(live){sites=await api('sites');registration=await api('registration');if(registration.mac){document.querySelector('footer').textContent='Local workspace · macOS · SDK 29';$('site').insertAdjacentHTML('afterend',btn('Quit installer','quitInstaller'))}}render(0)}catch(e){render(0);msg(e.message)}}
+start()
+</script></body></html>

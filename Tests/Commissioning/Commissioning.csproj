@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DriverDir>../../Platform/bin/verified</DriverDir>
+    <SdkDir>../../Platform/obj/manifest-29.0.10/tools/net8.0/any</SdkDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Installer/RoomCommissioning.cs" Link="RoomCommissioning.cs" />
+    <Compile Include="../../Installer/PlatformReader.cs" Link="PlatformReader.cs" />
+    <Compile Include="../../Installer/LiveCommissioning.cs" Link="LiveCommissioning.cs" />
+    <Compile Include="../../Installer/LocalRecords.cs" />
+    <Compile Include="../../Installer/ProcessorList.cs" />
+    <Compile Include="../../Installer/SessionCredentials.cs" />
+    <Compile Include="../../Installer/MacCredentialVersion.cs" />
+    <Compile Include="../../Installer/Migration.cs" Link="Migration.cs" />
+    <Compile Include="../../Installer/PlatformInstall.cs" Link="PlatformInstall.cs" />
+    <Compile Include="../../Installer/BindingHealth.cs" Link="BindingHealth.cs" /><Compile Include="../../Installer/ActionBinding.cs" Link="ActionBinding.cs" />
+    <Compile Include="../../Installer/PanelArchive.cs" Link="PanelArchive.cs" />
+    <Compile Include="../../Installer/PanelTransfer.cs" Link="PanelTransfer.cs" />
+    <PackageReference Include="CrestronHomeDevTools" />
+    <Reference Include="TouchpanelDirect" HintPath="$(DriverDir)/TouchpanelDirect.dll" />
+    <Reference Include="Crestron.DeviceDrivers.SDK" HintPath="$(SdkDir)/Crestron.DeviceDrivers.SDK.dll" />
+    <Reference Include="Crestron.DeviceDrivers.EntityModel" HintPath="$(SdkDir)/Crestron.DeviceDrivers.EntityModel.dll" />
+    <Reference Include="Crestron.DeviceDrivers.API" HintPath="$(SdkDir)/Crestron.DeviceDrivers.API.dll" />
+    <Reference Include="Newtonsoft.Json.Compact" HintPath="$(SdkDir)/Newtonsoft.Json.Compact.dll" />
+    <None Include="$(DriverDir)/TouchpanelDirect.pkg" Link="TouchpanelDirect.pkg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup><Compile Include="../../Installer/SiteAssets.cs" /></ItemGroup>
+  <Import Project="../../Platform/ProfileSources.props" />
+</Project>

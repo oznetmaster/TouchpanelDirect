@@ -1,0 +1,92 @@
+{
+  "SchemaVersion": "2.0",
+  "GeneralInformation": {
+    "MinSdkVersion": "29.0000.0000",
+    "Guid": "3378d368-ccd0-46df-b198-6b3ac9379d9a",
+    "DeviceType": "Platform",
+    "Manufacturer": "Neil Colvin",
+    "BaseModel": "Touchpanel Direct",
+    "OtherSupportedModels": [],
+    "SupportedSeries": [
+      "4-Series"
+    ],
+    "DependencyGroup": "",
+    "Developer": {
+      "Company": "Neil Colvin",
+      "Contact": "Neil Colvin",
+      "Email": "",
+      "Website": "https://oznetmaster.github.io/support/",
+      "PhoneNumber": ""
+    },
+    "DriverVersion": "1.0.000.0000",
+    "VersionDate": "2026-12-26 00:00:00.000"
+  },
+  "ConfigurationSteps": {
+    "Items": [
+      {
+        "Id": "RoomMap",
+        "Title": "Home room and device IDs",
+        "Description": "Installer map. For each Home location supply its ID, a colon and comma-separated Home device IDs. Separate rooms with semicolons. Change visibility only in the installer so it can retain programmed events.",
+        "Availability": "Always",
+        "UsageContext": "Generic.Prompt",
+        "Required": true,
+        "Persistent": true,
+        "ValueType": "String"
+      },
+      {
+        "Id": "PanelSetup",
+        "Title": "Shared panel configuration",
+        "ValueType": "String",
+        "Persistent": true,
+        "Required": false,
+        "Availability": "Always",
+        "UsageContext": "Generic.Prompt"
+      },
+      {
+        "Title": "Home Web API token",
+        "ValueType": "String",
+        "Persistent": true,
+        "Masked": true,
+        "UsageContext": "Authentication.Password",
+        "Required": false,
+        "Id": "WebToken",
+        "Availability": "Always"
+      },
+      {
+        "Id": "EnableDiagnostics",
+        "Title": "Enable diagnostic logging",
+        "Description": "Keep the last 24 input transitions per remote in memory and show detailed connection status. Home logging also controls connection debug messages. Turn off after troubleshooting to clear the histories.",
+        "ValueType": "Boolean",
+        "Persistent": true,
+        "Required": false,
+        "DefaultValue": false,
+        "Availability": "Always",
+        "UsageContext": "Generic.Prompt"
+      },
+      {
+        "Id": "WeatherKey",
+        "Title": "OpenWeather API key",
+        "ValueType": "String",
+        "Persistent": true,
+        "Masked": true,
+        "Required": false,
+        "Availability": "Always",
+        "UsageContext": "Generic.Prompt"
+      }
+    ],
+    "Steps": [
+      {
+        "StepId": "Settings",
+        "Items": [
+          "RoomMap",
+          "PanelSetup",
+          "WebToken",
+          "WeatherKey",
+          "EnableDiagnostics"
+        ],
+        "NextStep": null
+      }
+    ],
+    "FirstStep": "Settings"
+  }
+}

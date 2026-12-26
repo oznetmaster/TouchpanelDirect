@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageVersionOverrideEnabled>false</CentralPackageVersionOverrideEnabled>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode>true</RestoreLockedMode>
+    <!-- The notice tooling is distributed in the source release, outside the runtime nupkg. -->
+    <DevToolsReleaseCommit>a3ad732a7055fb580e69b531e133285eb7cb4447</DevToolsReleaseCommit>
+    <DevToolsVersion>1.37.0</DevToolsVersion>
+    <DefineConstants Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(DevToolsVersion)', '1.37.0'))">$(DefineConstants);DEVTOOLS_KEYCHAIN</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="CrestronHomeDevTools" Version="[$(DevToolsVersion)]" />
+  </ItemGroup>
+</Project>

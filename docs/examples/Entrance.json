@@ -1,0 +1,22 @@
+{
+  "Version": 1,
+  "Name": "Entrance scenes",
+  "Sources": [
+    {
+      "Slot": 1,
+      "Bank": 0
+    }
+  ],
+  "Bindings": [
+    {
+      "Input": "D401",
+      "Press": "Custom1",
+      "When": "Always"
+    },
+    {
+      "Input": "D402",
+      "Press": "Custom2",
+      "When": "Always"
+    }
+  ]
+}
