@@ -108,12 +108,12 @@ Windows binaries are unsigned. Mac apps are ad hoc signed without Apple notarisa
     <packageTypes><packageType name="CrestronHomeDriver" /></packageTypes>
   </metadata>
   <files>
-    <file src="$pkg" target="" />
-    <file src="crestron-driver-package.json" target="" />
-    <file src="README.md" target="" />
-    <file src="CHANGELOG.md" target="" />
-    <file src="LICENSE" target="" />
-    <file src="THIRD-PARTY-NOTICES.txt" target="" />
+    <file src="$pkg" target="$pkg" />
+    <file src="crestron-driver-package.json" target="crestron-driver-package.json" />
+    <file src="README.md" target="README.md" />
+    <file src="CHANGELOG.md" target="CHANGELOG.md" />
+    <file src="LICENSE" target="LICENSE" />
+    <file src="THIRD-PARTY-NOTICES.txt" target="THIRD-PARTY-NOTICES.txt" />
   </files>
 </package>
 "@ | Set-Content "$stage/$id.nuspec" -Encoding utf8NoBOM
