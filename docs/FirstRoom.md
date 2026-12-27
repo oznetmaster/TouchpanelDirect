@@ -17,7 +17,7 @@ Create a project for the exact panel model and orientation. Place two momentary 
 
 ## 2. Prepare the site
 
-Use [a prepared computer](GettingStarted.md), the compatible Configure Pro client, and VT Pro-e for project design. Verify the support table in [the compatibility guide](Compatibility.md). Prepare the Home room and equipment. Make a Home backup and schedule a maintenance window. Extract the complete kit. Open the installer and select **Help → Prepare the PC and processor** for the private store, certificate and binding steps. The PC runs a local web wizard. Do not share its session link.
+Use [a prepared computer](GettingStarted.md), running Windows or macOS and the compatible Configure Pro client. Design and compile the project in VT Pro-e on Windows. You can commission it on either platform. Verify the support table in [the compatibility guide](Compatibility.md). Prepare the Home room and equipment. Make a Home backup and schedule a maintenance window. Extract the complete kit. Open the installer and select the second chapter in **Help** for the private store, certificate and binding steps. The wizard runs locally on your Windows PC or Mac. Do not share its session link.
 
 Select **Add processor**. Enter a display name, the exact saved address and the full local path to the DevTools bindings JSON. Use **Copy as path** in Explorer. For duplicates correct the address or cancel and select the saved entry. Select **Read only** for inspection or **Enable commissioning** to make changes. Supply the existing weather key file path if needed. Save and choose the new tile to read Home. For an existing platform, [save a protected copy](PlatformTransition.md#save-and-restore-on-the-same-home-processor) before changes.
 

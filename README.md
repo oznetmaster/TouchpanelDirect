@@ -32,6 +32,8 @@ Open [GitHub Releases](https://github.com/oznetmaster/TouchpanelDirect/releases)
 | Mac with Apple silicon | `osx-arm64-adhoc.zip` | `Touchpanel Direct.app` |
 | Mac with Intel processor | `osx-x64-adhoc.zip` | `Touchpanel Direct.app` |
 
+Use a **Windows PC or Mac** to commission rooms, back up and restore configurations, and deploy compiled VTZ files to supported panels over SSH/SFTP. Designing or compiling a project in VT Pro-e requires Windows. If you commission on a Mac, bring the compiled project with you.
+
 Each kit contains the local installer, the same Home driver, the handbook and examples. The separate `TouchpanelDirect.pkg` is for Crestron Home. The **Source code** archives are for developers. You do not need NuGet to download the installer.
 
 ## Before you start
@@ -93,5 +95,5 @@ Start with the [room-by-room migration guide](docs/SimplToHome.md) and [join wor
 - [CrestronHomeDevTools 1.37.0](https://github.com/oznetmaster/CrestronHomeDevTools/releases/tag/v1.37.0)
 - [License terms](LICENSE)
 
-Keep CIP and project HTTP on a trusted network. Keep backups, credentials, customer projects and site files private. The installer runs locally on Windows or macOS. A dealer PC is not needed for everyday operation.
+Keep CIP and project HTTP on a trusted network. Keep backups, credentials, customer projects and site files private. The installer runs locally on Windows or macOS. After commissioning, the dealer can disconnect the Windows PC or Mac. The panels communicate with the processor directly during everyday use.
 

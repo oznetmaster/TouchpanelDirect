@@ -44,7 +44,7 @@ These are tested combinations. The SDK declaration alone does not establish the 
 - Windows x64, ASP.NET Core Runtime 10 x64, and a current default browser. Extract the entire ZIP first. Verify the published checksums before use. The Windows RC is unsigned. Separate Apple silicon and Intel Mac ZIPs include the runtime and use ad hoc signatures. See [first launch](GettingStarted.md) for verification and limitations.
 - The installer includes CrestronHomeDevTools 1.37.0 as a library. Use the separate [DevTools console](https://github.com/oznetmaster/CrestronHomeDevTools/releases/tag/v1.37.0) for credential setup. Keep bindings private. Never share the local wizard URL.
 - Use VT Pro-e for project design. Integrated project transfer supports TSW-760 and TSW-560P over SSH and SFTP with a verified CrestronDevice entry for each panel. Load other projects separately. The supplied [entrance profile](examples/Entrance.json) is a join map. Bring the matching editable project and compiled archive.
-- Have a current Home backup, project archives and the original installation PC available. Review [same-processor recovery](PlatformTransition.md#save-and-restore-on-the-same-home-processor) before a rebuild.
+- Have a current Home backup, project archives and the original Windows PC or Mac used for commissioning available. Review [same-processor recovery](PlatformTransition.md#save-and-restore-on-the-same-home-processor) before a rebuild.
 
 ## Scope and limitations
 

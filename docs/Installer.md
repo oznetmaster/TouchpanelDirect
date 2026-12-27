@@ -6,6 +6,19 @@ Start with [two scene buttons in an entrance](FirstRoom.md) or open the **Help**
 
 For a retrofit, use [Moving a SIMPL installation to Home](SimplToHome.md). For a rebuild, use [platform backup and restore](PlatformTransition.md#save-and-restore-on-the-same-home-processor).
 
+## Commissioning on a Windows PC or Mac
+
+Both installers run locally in your browser. You can commission rooms, back up and restore configurations, and deploy compiled VTZ files from either computer. Use VT Pro-e on Windows to design or compile a project.
+
+Use the following data folder for your signed-in account. On Windows paste the path into File Explorer. On Mac use **Finder → Go → Go to Folder**.
+
+| Computer | Installer data folder |
+| --- | --- |
+| Windows PC | `%LOCALAPPDATA%\TouchpanelDirect` |
+| Mac | `~/Library/Application Support/TouchpanelDirect` |
+
+The folder contains `Processors.json`, commissioning records in `Commissioning` and panel rollback copies in `PanelProjects`. Keep these files private.
+
 ## Commission a room and panel
 
 This kit commissions a new platform or edits an existing version 1.0.0 platform. The platform targets Crestron Drivers SDK 29. Early Access is not required for Touchpanel Direct. Check the requirements of each equipment driver separately. Use the matching Configure Pro for the installed Home firmware. Choose **Add processor** in the browser. Paste the full path to the bindings JSON. Access defaults to read only. For commissioning choose the existing DevTools binding with a verified certificate and SSH fingerprint, enable commissioning and select the original weather key file if weather is in use. The installer takes the web token from the selected processor. Home masks these values on readback, so the installer cannot compare them to the original secrets. Use this workflow only with the processor's own Web API token and the matching local weather key. The browser receives neither secret.
@@ -34,7 +47,7 @@ Select **Review installation**. Check the processor, first room, package version
 
 The installer includes the reviewed SDK 29 version 1.0.0 package. It checks the local file digest and manifest before review and installation. On a clean catalogue DevTools imports the package. If Home already has one matching local entry, the review offers to use it instead. Home exposes manufacturer, model, version and catalogue ID. The installer cannot verify the remote package bytes against the local file. Confirm reuse only if you know the entry's provenance. A conflicting package, newer version, legacy driver, existing platform or orphaned room child blocks installation.
 
-After confirmation the installer takes the processor lease and rechecks the review. Records are under `%LOCALAPPDATA%\TouchpanelDirect\Commissioning\<processor certificate>\<run>`. If interrupted, refresh Home and inspect the last recorded step. A created room, imported package or installed parent can remain after an interrupted operation. If a configured parent already lists the room as awaiting placement, inspect the child receipt before using **Finish placement**. If the parent is unconfigured, inspect its setup in Home before proceeding. There is no automatic removal or reboot.
+After confirmation the installer takes the processor lease and rechecks the review. In the installer data folder, records are under `Commissioning/<processor certificate>/<run>`. If interrupted, refresh Home and inspect the last recorded step. A created room, imported package or installed parent can remain after an interrupted operation. If a configured parent already lists the room as awaiting placement, inspect the child receipt before using **Finish placement**. If the parent is unconfigured, inspect its setup in Home before proceeding. There is no automatic removal or reboot.
 
 A clean live installation from the existing local catalogue and a five-room restore passed on an MC4-R. See [save and restore](PlatformTransition.md#save-and-restore-on-the-same-home-processor) for migration steps, limits and evidence. The empty-catalogue import test used a simulated processor.
 
@@ -52,7 +65,7 @@ A new Home room starts without media routes. Adding a child and assigning action
 
 ### First panel at a site
 
-For a first assignment on a platform with no panel configuration, you can include `UtcMinutes` and the optional pair `Latitude` and `Longitude` in the local processor entry in `%LOCALAPPDATA%/TouchpanelDirect/Processors.json`. Enter the offset from UTC in minutes (−720 through 840) and both coordinates in decimal degrees. Use negative values for south and west. If omitted, the offset defaults to zero and the coordinates remain unset. The weather key alone does not supply a location. Existing panel configurations keep their processor settings on subsequent assignments and profile changes. Restart the installer after changing the local entry.
+For a first assignment on a platform with no panel configuration, you can include `UtcMinutes` and the optional pair `Latitude` and `Longitude` in the local processor entry in `Processors.json`. Enter the offset from UTC in minutes (−720 through 840) and both coordinates in decimal degrees. Use negative values for south and west. If omitted, the offset defaults to zero and the coordinates remain unset. The weather key alone does not supply a location. Existing panel configurations keep their processor settings on subsequent assignments and profile changes. Restart the installer after changing the local entry.
 
 ### Deploy a VT Pro-e project
 
@@ -62,7 +75,7 @@ The installer uses SSH for the panel console and SFTP for file transfers. Integr
 
 The Home room and panel assignment must already exist. The installer reads the panel address and IP ID from this assignment. The panel must accept a username and password over SSH and SFTP. An open CTP console alone is insufficient. If panel authentication is disabled, arrange an authorised login or load the project manually. The installer never changes panel authentication or falls back to FTP.
 
-Allow SSH and SFTP from the installer PC. Verify the panel’s SSH SHA-256 fingerprint through a trusted independent source. Use the same private store as the processor and run `CrestronHomeDevTools.Console.exe credentials configure --kind CrestronDevice --name hall-panel`. Supply its address, panel login, SSH port and fingerprint. Use a unique entry per panel. Enter only the name `hall-panel` in **Panel SSH entry**, or leave it blank if `CrestronDevice` in the site bindings names that entry. The installer checks the address, entry purpose and both SSH connections. If a key changes, verify the hardware and update the saved entry before a fresh review. Never put a password into the browser. Leave any existing display files intact and use the replacement workflow below if a project is present.
+Allow SSH and SFTP from the Windows PC or Mac running the installer. Verify the panel’s SSH SHA-256 fingerprint through a trusted independent source. Use the same private store as the processor and run `CrestronHomeDevTools.Console.exe credentials configure --kind CrestronDevice --name hall-panel`. Supply its address, panel login, SSH port and fingerprint. Use a unique entry per panel. Enter only the name `hall-panel` in **Panel SSH entry**, or leave it blank if `CrestronDevice` in the site bindings names that entry. The installer checks the address, entry purpose and both SSH connections. If a key changes, verify the hardware and update the saved entry before a fresh review. Never put a password into the browser. Leave any existing display files intact and use the replacement workflow below if a project is present.
 
 1. In the assigned room expand **Deploy VT Pro-e project**, select **First installation on a blank TSW-760 or TSW-560P** and choose the compiled VTZ. No rollback VTZ is required.
 2. Choose **Check panel and files**. Verify the hardware ID, address, room and IP ID. Review requires an empty display directory, allowing only the empty firmware marker. An unknown, incomplete or populated listing stops commissioning.
@@ -76,10 +89,10 @@ Keep the panel powered and allow several minutes. The panel may respond to ping 
 1. Open the commissioning-enabled processor. In the assigned room, expand **Deploy VT Pro-e project** beside the correct IP ID and address. The panel needs a single online IP table entry pointing to the selected processor on port 49483.
 2. Choose the new **Project to install** (`.vtz`, up to 64 MiB). For a change, also choose the exact installed VTZ under **Current project for rollback**. Leave this second field empty only to reinstall the same package.
 3. Choose **Check panel and files**. The installer reads the panel identity, IP table, project name and manifest timestamp and compares each rollback file against the panel by SHA-256. Check the displayed hardware ID, room, processor, IP ID, project and incoming digest. You can stop here without changing the panel.
-4. Choose **Deploy project** or **Reinstall verified project** and confirm within 15 minutes. The installer rechecks the assignment and the panel before writing. It reads the staged VTZ back and checks its digest before requesting a single project load. Keep the PC, network and PoE connected. Leave the installer open until the result appears.
+4. Choose **Deploy project** or **Reinstall verified project** and confirm within 15 minutes. The installer rechecks the assignment and the panel before writing. It reads the staged VTZ back and checks its digest before requesting a single project load. Keep the computer, network and PoE connected. Leave the installer open until the result appears.
 5. Success requires a new manifest timestamp, matching active files and the expected room and IP ID reporting Ready through Touchpanel Direct. Check the screen and controls after loading a new design. Deployment leaves the IP table, Home profile and bindings alone. If joins have changed, review and apply the profile separately.
 
-**Recovery.** Each successful review keeps plain VTZ files and a review record under `%LOCALAPPDATA%\TouchpanelDirect\PanelProjects\<record>\`. Keep this folder private. A completed deployment checks the SFTP readback in memory and saves `verified.json`. To undo a verified change, use `previous.vtz` as the project to install and `incoming.vtz` as the current project. Repeat the review. If a transfer or verification stops, inspect the active project and any staged file in /display before retrying. Restore the saved package through Toolbox if the panel cannot reconnect. The installer never loads a second time automatically.
+**Recovery.** Each successful review keeps plain VTZ files and a review record under `PanelProjects/<record>/`. Keep this folder private. A completed deployment checks the SFTP readback in memory and saves `verified.json`. To undo a verified change, use `previous.vtz` as the project to install and `incoming.vtz` as the current project. Repeat the review. If a transfer or verification stops, inspect the active project and any staged file in /display before retrying. Restore the saved package through Toolbox if the panel cannot reconnect. The installer never loads a second time automatically.
 
 A deployment test reinstalled the existing circular D-pad project on a TSW-760 running 3.002.1061. All 19 active files matched, the panel returned to Ready, the Home revision stayed unchanged and a repeated confirmation was rejected. A second live test installed the earlier cross-shaped D-pad package and restored the circular version from the installer's saved `previous.vtz`. Both packages use the same internal project name and join map. The graphics library hash changed and then returned to its original value. Each load produced a fresh manifest timestamp, 19 matching files and a Ready connection in the original room. The saved panel profile and Home revision remained unchanged.
 
