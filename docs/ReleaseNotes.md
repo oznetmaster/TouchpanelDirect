@@ -8,6 +8,8 @@ You can design a [new interface](FirstRoom.md) and [migrate existing panels](Sim
 
 ## Choose your download
 
+**Why a pre-release?** We are waiting only for production signing of the Windows and Mac installers. We plan to ship the same driver and installer in 1.0.0, with Windows code signing and Apple Developer ID signing and notarisation. Signing changes the download checksums.
+
 | Computer | ZIP | Requirements |
 | --- | --- | --- |
 | Windows x64 | `TouchpanelDirect-1.0.0-rc.1-win-x64-unsigned.zip` | ASP.NET Core Runtime 10 x64 and a current browser |

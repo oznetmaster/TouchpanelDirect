@@ -2,6 +2,8 @@
 
 ## 1.0.0-rc.1 (unreleased)
 
+**Why a pre-release?** We are waiting only for production signing of the Windows and Mac installers. We plan to ship the same driver and installer in 1.0.0, with Windows code signing and Apple Developer ID signing and notarisation. Signing changes the download checksums.
+
 First public release candidate for the Touchpanel Direct platform driver and installer. The Home driver reports version **1.0.000.0000** and targets SDK 29. See the [release notes](docs/ReleaseNotes.md) for downloads, prerequisites and signing status.
 
 ### Custom interfaces

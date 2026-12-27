@@ -24,6 +24,8 @@ Assign each interface to the same room child and give it a profile matching its 
 
 ## Download the installer
 
+**Why a pre-release?** We are waiting only for production signing of the Windows and Mac installers. We plan to ship the same driver and installer in 1.0.0, with Windows code signing and Apple Developer ID signing and notarisation. Signing changes the download checksums.
+
 Open [GitHub Releases](https://github.com/oznetmaster/TouchpanelDirect/releases), choose **1.0.0-rc.1** when available and expand **Assets**. Download the ZIP for your computer and `SHA256SUMS.txt`. [Verify the download](docs/GettingStarted.md) and extract the entire ZIP.
 
 | Computer | ZIP filename ends in | Open |
