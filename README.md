@@ -1,20 +1,26 @@
 # Touchpanel Direct for Crestron Home
 
-**Build a new interface or bring a familiar one into Crestron Home.** Touchpanel Direct connects custom VT Pro-e projects to Crestron Home. You choose the screens, labels, button layout and navigation. Home runs the equipment and automation. A household can use custom panels, handheld remotes and Crestron Go on an iPad alongside the native Home interface.
+**Build a new interface or bring a familiar one into Crestron Home.** Touchpanel Direct connects custom VT Pro-e projects to Crestron Home. You choose the screens, labels, button layout and navigation. Home runs the equipment and automation. A household can use custom panels, handheld remotes and Crestron Go alongside the native Home interface.
 
 ## Two ways to design a Home installation
 
 | Create a new VT Pro-e project | Migrate an existing VT Pro-e project |
 | --- | --- |
 | Start with what someone needs to do in a particular place. An entrance panel might put **Arrive**, **Leave** and the hall lights within one tap. A bedside remote might put **Reading** and **Good night** on physical buttons. | Start with what people already know. Keep a familiar layout, button positions and useful joins as the equipment and automation move from SIMPL to Home. |
-| Choose a compatible panel or Go-Tablet, draw the pages in VT Pro-e, and assign joins. Map the presses in the installer and program the actions in Home. A room can control lighting and shades without any media equipment. | Trace each press and feedback signal in the original program. Map the joins, recreate the intended actions in Home and check the results with the owner. The installer does not convert SIMPL logic automatically. |
+| Choose a compatible panel, handheld remote or Crestron Go project, draw the pages in VT Pro-e, and assign joins. Map the presses in the installer and program the actions in Home. A room can control lighting and shades without any media equipment. | Trace each press and feedback signal in the original program. Map the joins, recreate the intended actions in Home and check the results with the owner. The installer does not convert SIMPL logic automatically. |
 | [Build two scene buttons from a blank project](docs/FirstRoom.md) · [Example profile](docs/examples/Entrance.json) | [Work through a SIMPL migration](docs/SimplToHome.md) · [Join worksheet](docs/examples/SimplMapping.csv) |
 
 ### How we used both on our sample systems
 
-We migrated an existing VT Pro-e project to Home and built new projects alongside it, including a **Crestron Go** interface for an iPad. The wall panel could keep its familiar controls. The iPad had room for a source menu, dedicated player pages, Roku app icons and a **Room Off** button. On the iPad we tested source selection, navigation, shutdown and reconnect with current feedback. [See the Go-Tablet setup and test limits](docs/PlatformTransition.md#go-and-app-grids).
+We moved an existing VT Pro-e project from SIMPL to Home and designed new projects for the same rooms. Each interface had a different job.
 
-The projects can look different and still control the same room. Assign each interface to the same room child and give it a profile that matches its joins. For example, a wall button and an iPad tile can both trigger the same Home sequence. The installer can add a new interface without rebuilding the existing panel or duplicating the sequence.
+- **Wall panels.** We kept the familiar layout on a TSW-752. We also used a TSW-760 and a portrait TSW-560P to select sources and control playback.
+- **Handheld remotes.** We used TSR-302s over RF and a TSR-310 over Wi-Fi. In one room we selected a source on the wall panel, paused a recording on the portrait panel, resumed it with the TSR-310’s physical Play button and switched the room off with Power. In another room we selected Apple TV on a TSR-302 and used the TSR-310 to control the same TV.
+- **Crestron Go.** We built a new iPad project with a source menu, player pages, Roku app icons and a **Room Off** button. We checked navigation, shutdown and feedback after reconnecting. Crestron offers Go for iPhone and Android and Go-Tablet for iPad. We tested Touchpanel Direct on iPad. [See mobile setup and test coverage](docs/PlatformTransition.md#go-and-app-grids).
+
+**Only TSR-302s need an RF gateway.** If you use them, dedicate an external gateway to Touchpanel Direct. Several TSR-302s in different rooms can share it. A system with wall panels, TSR-310s or Crestron Go and no TSR-302s needs no RF gateway for Touchpanel Direct. [Plan the remote connections](docs/Compatibility.md#which-remotes-need-a-gateway).
+
+Assign each interface to the same room child and give it a profile matching its joins. A wall button and an iPad tile can then trigger the same Home sequence without duplicating the programming.
 
 ## Download the installer
 

@@ -8,6 +8,12 @@
 
 Crestron lists the residential variants in its [70 Series firmware notes](https://www.crestron.com/release_notes/tsw-xx70_2.004.1026.001_release_notes.pdf). A compatible panel currently running the native Home app may also offer User Project mode. Check the hardware model before changing modes. The residential restriction applies to touchpanels. It does not exclude MC4-R or CP4-R processors.
 
+## Which remotes need a gateway?
+
+Only the **TSR-302** requires an external RF gateway dedicated to Touchpanel Direct for this release. Multiple TSR-302s can share that gateway across rooms. Give each remote a unique RF ID on its gateway. Sharing a gateway with native Home and using a processor’s built-in radio remain unverified. [Assign TSR-302 remotes](Installer.md#assign-tsr-302-remotes).
+
+The **TSR-310** connects directly over Wi-Fi. If you use only wired panels, TSR-310s or Crestron Go, skip RF gateway setup entirely.
+
 ## Which Home version do I need?
 
 The Neil Colvin Touchpanel Direct package **1.0.000.0000** was built with Crestron Drivers SDK 29.0.10 and declares SDK **29.0000.0000**. Dealers do not need the SDK installed. Use Configure Pro for the Home version on the processor. Early Access is not required for Touchpanel Direct. Check the requirements of each equipment driver separately.
@@ -48,7 +54,7 @@ These are tested combinations. The SDK declaration alone does not establish the 
 | Event visibility | Basic shows essential mapped controls. Advanced exposes the other mapped controls. Programmed events remain visible. Verify the target and any additional steps after edits in Configure Pro. |
 | Panels | Allow time for automatic sign-in after assignment changes. A TSW-560P restarted during earlier screenshot diagnostics. The cause remains unresolved. Check physical input and feedback before handover. |
 | Older panels and RF | A TSW-752 and TSR-302s have operated on the platform. Test each remote individually after wake. Two gateway sessions reusing an RF ID were simulated. Physical multi-gateway operation, sharing with native Home and built-in gateway use are unverified. |
-| Crestron Go | Tested on an iPad with full Go-Tablet over a trusted LAN, SDK 29 build 20 and Home 4.013.0179. Verified project download, room control, icons, shutdown and reconnect. Check app licensing and project limits. Other mobile clients and off-site access remain unverified. |
+| Crestron Go | Tested on an iPad with full Go-Tablet over a trusted LAN, SDK 29 build 20 and Home 4.013.0179. Verified project download, room control, icons, shutdown and reconnect. Check app licensing and project limits. Crestron also offers Go for [iPhone](https://www.crestron.com/Products/Catalog/Control-and-Management/Software/Programming-Commissioning/CRESTRON-GO) and [Android](https://www.crestron.com/Products/Catalog/Control-and-Management/Software/Programming-Commissioning/CRESTRON-GO-ANDROID). Touchpanel Direct operation on those devices and off-site access remain unverified. |
 | Capacity | A profile allows 32 independent source slots. Nine rooms with nine sources each were simulated. These are not measured installation limits. |
 | Media | Confirm both routing and player control. A selected HDMI input can remain available while cloud control is down. Fetch Mobi control, navigation and feedback require an active internet connection. Live TV may continue reporting LIVE after a pause request. Use a recording for transport checks. |
 | Network | Use a trusted LAN. Keep unencrypted CIP and project HTTP off the public internet. Do not expose the installer or its local session link. |

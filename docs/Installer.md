@@ -125,9 +125,9 @@ The new room had no media routes. The panel showed weather and **Home unavailabl
 
 ## Assign TSR-302 remotes
 
-Build 13 supports more than one RF gateway on the same platform. Use a dedicated gateway for these trials. Sharing a gateway with native Home devices is still unverified.
+Skip this section if you have no TSR-302s. Only TSR-302s require an external RF gateway dedicated to Touchpanel Direct. Several remotes can share it across rooms. The platform supports multiple gateways. Sharing a gateway with native Home devices and using a built-in processor radio remain unverified.
 
-1. Reserve the gateway’s IPv4 address and pair each handset to its gateway. Configure the gateway’s master entry for the processor and matching hexadecimal IP ID. The gateway must be able to reach the platform CIP listener on TCP 49483. Verify the port separately before changing a gateway that serves another system.
+1. Reserve the gateway’s IPv4 address and pair each handset to its gateway. Configure the gateway’s master entry for the processor and matching hexadecimal IP ID. The gateway must be able to reach the platform CIP listener on TCP 49483. Leave gateways serving other systems in place.
 2. Open a commissioned room and choose **Assign TSR-302**. Select a listed gateway or choose **New gateway**, enter its address and choose a unique IP ID. Use one IP ID per gateway across the entire platform.
 3. Select **Add remote** for each paired RF ID that should start with the same profile. IDs range from 03 through FE. Choose up to 16 in one assignment, subject to the room configuration size. To add further handsets, repeat the assignment. Each handset gets its own saved profile.
 4. Match the room’s primary source, source slots and control sets. Check the VT Pro-e joins, review the room, gateway and RF IDs, then confirm. Plan for all platform connections to reconnect. Pairing, the physical gateway setup and loading the handheld VT Pro-e file are separate steps.
