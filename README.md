@@ -36,7 +36,19 @@ Open [GitHub Releases](https://github.com/oznetmaster/TouchpanelDirect/releases)
 
 Use a **Windows PC or Mac** to commission rooms, back up and restore configurations, and deploy compiled VTZ files to supported panels over SSH/SFTP. Designing or compiling a project in VT Pro-e requires Windows. If you commission on a Mac, bring the compiled project with you.
 
-Each kit contains the local installer, the same Home driver, the handbook and examples. The separate `TouchpanelDirect.pkg` is for Crestron Home. The **Source code** archives are for developers. You do not need NuGet to download the installer.
+Each ZIP includes the Touchpanel Direct installer, the Home driver, the handbook and examples. **For a new installation, start with the ZIP.** It includes everything you need from this release. The separate `TouchpanelDirect.pkg` is for Crestron Home. The **Source code** archives are for developers.
+
+## Get the driver through NuGet
+
+If you manage drivers through a NuGet feed, the [Crestron Home Driver Feed Installer for Windows](https://github.com/oznetmaster/Crestron-Home-Driver-Feed-Installer/releases/latest) can find, inspect and upload the same driver to a Home processor. Use version 1.1.0 or later for pre-release support.
+
+Once the [Touchpanel Direct driver package](https://www.nuget.org/packages/CrestronHomeDriver.NeilColvin.TouchpanelDirect/1.0.0-rc.1) is listed on NuGet.org, follow these steps.
+
+1. Open **NuGet feed** and select **Include prerelease**. This option starts off each time you open the program.
+2. Search for `CrestronHomeDriver.NeilColvin.TouchpanelDirect`. Select `1.0.0-rc.1` and check the **Manifest** and **README** tabs.
+3. Verify the target processor and upload the driver. Complete the installation or update in Configure Pro.
+
+The NuGet package contains the driver and links to the installer ZIPs. For room setup, panel assignments, project deployment, backup and restore, use the [Touchpanel Direct installer for Windows or Mac](#download-the-installer). If you already have the ZIP, you can skip the NuGet steps.
 
 ## Before you start
 
