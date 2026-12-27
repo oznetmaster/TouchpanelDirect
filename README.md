@@ -2,6 +2,14 @@
 
 **Build a new interface or bring a familiar one into Crestron Home.** Touchpanel Direct connects custom VT Pro-e projects to Crestron Home. You choose the screens, labels, button layout and navigation. Home runs the equipment and automation. A household can use custom panels, handheld remotes and Crestron Go alongside the native Home interface.
 
+![Custom VT Pro-e page on a TSW-752 with 19 Roku app icons beside the navigation and playback controls](https://oznetmaster.github.io/TouchpanelDirect/images/tsw752-roku.png)
+
+*On the TSW-752, all 19 apps on this Roku fit beside the player controls. On the handheld, we show nine at a time and use the physical volume keys.*
+
+[Read the illustrated article on custom VT Pro-e designs and SIMPL migration](https://oznetmaster.github.io/TouchpanelDirect/)
+
+Join the discussion on [DEV](https://dev.to/oznetmaster/custom-touchpanels-and-remotes-for-crestron-home-lik), [Crestron Home Early Access & Beta](https://community.crestron.com/s/feed/0D5Pp00001CuNVdKAN) or [the Crestron programmers’ group on Groups.io](https://groups.io/g/crestron/topic/touchpanel_direct_for/122951969).
+
 ## Two ways to design a Home installation
 
 | Create a new VT Pro-e project | Migrate an existing VT Pro-e project |
