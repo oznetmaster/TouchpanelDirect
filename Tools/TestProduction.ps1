@@ -32,7 +32,7 @@ foreach($doc in "README.md","docs/Compatibility.md","docs/FirstRoom.md","docs/In
     if($content -notmatch "TSW-1070R" -or $content -match "(?i)\bbeta\b|production release|No macOS installer"){throw "Check $doc"}
 }
 foreach($doc in 'README.md','CHANGELOG.md','docs/ReleaseNotes.md','docs/Compatibility.md','docs/GettingStarted.md','docs/Handbook.html','Installer/Setup.html'){
-    if(!(Select-String -SimpleMatch '1.0.0-rc.1' -Quiet -LiteralPath "$root/$doc")){throw "Missing RC label in $doc"}
+    if(!(Select-String -SimpleMatch '1.0.0-rc.1' -Quiet -LiteralPath "$root/$doc")){throw "Missing pre-release version in $doc"}
 }
 "PASS $count digests, version 1.0.0 runtime and residential panel guidance"
 $links=0

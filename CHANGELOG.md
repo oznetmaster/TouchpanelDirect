@@ -4,7 +4,7 @@
 
 **Why a pre-release?** We are waiting only for production signing of the Windows and Mac installers. We plan to ship the same driver and installer in 1.0.0, with Windows code signing and Apple Developer ID signing and notarisation. Signing changes the download checksums.
 
-First public release candidate for the Touchpanel Direct platform driver and installer. The Home driver reports version **1.0.000.0000** and targets SDK 29. See the [release notes](docs/ReleaseNotes.md) for downloads, prerequisites and signing status.
+First public pre-release of the Touchpanel Direct platform driver and installer. The Home driver reports version **1.0.000.0000** and targets SDK 29. See the [release notes](docs/ReleaseNotes.md) for downloads, prerequisites and signing status.
 
 ### Custom interfaces
 
@@ -30,5 +30,5 @@ First public release candidate for the Touchpanel Direct platform driver and ins
 ### Limits
 
 - Home-only residential touchpanels such as the TSW-1070R cannot run these custom projects.
-- The Windows candidate is unsigned. Mac candidates use ad hoc signatures without Developer ID or notarisation. Apple silicon was exercised in Safari. Native Intel Mac operation remains unverified.
+- The Windows installer is unsigned. The Mac installers use ad hoc signatures without Developer ID or notarisation. Apple silicon was exercised in Safari. Native Intel Mac operation remains unverified.
 - The [compatibility matrix](docs/Compatibility.md) distinguishes real equipment tests from simulated configurations.

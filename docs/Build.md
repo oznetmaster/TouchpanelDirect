@@ -2,7 +2,7 @@
 
 Mac packaging uses the Xcode command line tools and /usr/bin/python3. Before signing, the script assigns each architecture a build UUID derived from the host, installer, setup page and driver. This avoids sharing the stock .NET host UUID across unrelated apps. The packaged app needs no Python installation.
 
-For this pre-release use the unsigned Windows staging path. For each Mac input use `bash Tools/SignMac.sh --prerelease INPUT.tar.gz SHA256` on macOS. Only distribute the verified RC ZIPs, the original driver, release notes and the combined checksums with explicit publication approval. Reserve the production signing instructions below for a separate final release checkout.
+For this pre-release use the unsigned Windows staging path. For each Mac input use `bash Tools/SignMac.sh --prerelease INPUT.tar.gz SHA256` on macOS. Only distribute the verified pre-release ZIPs, the original driver, release notes and the combined checksums with explicit publication approval. Reserve the production signing instructions below for a separate final release checkout.
 
 The product consists of the SDK 29 platform and room driver plus the local browser installer. Use a clean checkout at the same commit on each machine. Keep configuration, personal projects, certificates, developer tools and hardware traces outside source control.
 
@@ -10,7 +10,7 @@ The product consists of the SDK 29 platform and room driver plus the local brows
 
 Use a clean release checkout and PowerShell 7.4 or later with the .NET 10 SDK. Assemble the three verified release ZIPs and the original TouchpanelDirect.pkg in one new directory. Run `./Tools/StageDriverNuGet.ps1 -Directory $distribution`. The script checks the driver and installer page in each kit, creates a CrestronHomeDriver package and validates its contents. It never publishes.
 
-The ID is `CrestronHomeDriver.NeilColvin.TouchpanelDirect` and the prerelease version is `1.0.0-rc.1`. The NuGet README links to the installer assets on the matching GitHub release. The release owner must use tag `v1.0.0-rc.1`, retain all three ZIP names, and include the standalone driver and combined `SHA256SUMS.txt`. Check the public links before pushing to NuGet with the approved publishing identity. Verify the downloaded package with **Include prerelease** in Driver Feed Installer.
+The ID is `CrestronHomeDriver.NeilColvin.TouchpanelDirect` and the pre-release version is `1.0.0-rc.1`. The NuGet README links to the installer assets on the matching GitHub release. The release owner must use tag `v1.0.0-rc.1`, retain all three ZIP names, and include the standalone driver and combined `SHA256SUMS.txt`. Check the public links before pushing to NuGet with the approved publishing identity. Verify the downloaded package with **Include prerelease** in Driver Feed Installer.
 
 ## Reproduce the installer with the exact driver
 
@@ -24,7 +24,7 @@ node Tests/Browser.cjs
 ./Tools/StageProduction.ps1
 ```
 
-The browser test uses Node and Edge. Set EDGE_EXE if Edge is elsewhere. If intentionally editing installer help, use -RefreshHandbook during development and review the generated handbook. The default packaging path checks it against the source. Record the staging path printed at the end and use it below. Confirm the ZIP digest and keep unsigned candidates private pending a distribution decision.
+The browser test uses Node and Edge. Set EDGE_EXE if Edge is elsewhere. If intentionally editing installer help, use -RefreshHandbook during development and review the generated handbook. The default packaging path checks it against the source. Record the staging path printed at the end and use it below. Confirm the ZIP digest and keep unsigned builds private pending a distribution decision.
 
 ```powershell
 ./Tools/TestProduction.ps1 -Stage $stage

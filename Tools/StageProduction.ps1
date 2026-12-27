@@ -41,7 +41,7 @@ $files='BouncyCastle.Cryptography.dll','CrestronHomeDevTools.dll','MailKit.dll',
 if(Compare-Object $files (Get-ChildItem "$stage/publish" -File -Recurse -Name)){throw 'Review changed runtime contents'}
 if($PSCmdlet.ParameterSetName -eq 'Signed'){
   & "$PSScriptRoot/SignWindows.ps1" -Directory "$stage/publish" -Thumbprint $Thumbprint -TimestampServer $TimestampServer -Store $Store
-}else{Write-Warning 'Unsigned Windows candidate for local qualification.'}
+}else{Write-Warning 'Unsigned Windows pre-release for local testing.'}
 foreach($f in $files){Copy-Item -LiteralPath "$stage/publish/$f" -Destination $app}
 Copy-Item -LiteralPath 'LICENSE','README.md','CHANGELOG.md' -Destination $root
 Copy-Item -LiteralPath 'docs/ReleaseNotes.md','docs/Compatibility.md','docs/FirstRoom.md','docs/Installer.md','docs/PlatformTransition.md','docs/SimplToHome.md' -Destination "$root/docs"

@@ -1,6 +1,6 @@
 # Touchpanel Direct 1.0.0-rc.1
 
-This first public release candidate pairs a Crestron Home SDK 29 platform driver with a local, browser-based installer. A custom VT Pro-e project can put the controls a household uses most on one screen. For example, an entrance panel can recall a lighting scene or move shades through Home programming, while a handheld remote in the same house controls a media room.
+This first public pre-release pairs a Crestron Home SDK 29 platform driver with a local, browser-based installer. A custom VT Pro-e project can put the controls a household uses most on one screen. For example, an entrance panel can recall a lighting scene or move shades through Home programming, while a handheld remote in the same house controls a media room.
 
 One platform serves the house. Each participating room has its own child, panel assignments, join mappings and programmable events. The installer can review bindings, back up and restore Touchpanel Direct settings, and deploy compiled projects with rollback on supported panels. The included SIMPL migration guide and worksheet help map existing joins to Home actions. Review each action and test it with the actual equipment.
 
