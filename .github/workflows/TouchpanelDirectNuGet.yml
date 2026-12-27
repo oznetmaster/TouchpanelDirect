@@ -1,0 +1,88 @@
+name: Touchpanel Direct NuGet RC
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified public release candidate package to NuGet.org
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-release
+  cancel-in-progress: false
+
+jobs:
+  publish-rc:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Verify the exact public GitHub prerelease
+        id: package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REF -cne 'refs/heads/main' -or $env:GITHUB_REPOSITORY -cne 'oznetmaster/TouchpanelDirect') { throw 'Dispatch this workflow on the default branch of the release repository.' }
+          $tag = 'v1.0.0-rc.1'
+          $commit = '81c1b4581c2d29f1e034ea7abb30a9a9df92758e'
+          $id = 'CrestronHomeDriver.NeilColvin.TouchpanelDirect'
+          $package = "$id.1.0.0-rc.1.nupkg"
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" | ConvertFrom-Json
+          if ($LASTEXITCODE -or $release.id -ne 499151219 -or $release.draft -or !$release.prerelease -or $release.target_commitish -cne $commit -or $release.tag_name -cne $tag) { throw 'Unexpected GitHub release identity.' }
+          $ref = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$tag" | ConvertFrom-Json
+          if ($LASTEXITCODE) { throw 'Release tag missing.' }
+          $tagCommit = $ref.object.sha
+          if ($ref.object.type -eq 'tag') { $tagCommit = (gh api "repos/$env:GITHUB_REPOSITORY/git/tags/$tagCommit" | ConvertFrom-Json).object.sha }
+          if ($LASTEXITCODE -or $tagCommit -cne $commit) { throw 'Release tag does not match the frozen source.' }
+          $expected = [ordered]@{
+            'SHA256SUMS.txt' = 'a0c1614853a0d2ecd6b0fb9205e206d33d9ec869fd752f25b07b5b9a035fb916'
+            'TouchpanelDirect.pkg' = '6a44a58297c43352d93319f1df20b7727744d50f8ee27998e637b14a7d9027b2'
+            $package = 'db99b80d5aa30bc8c6be98e3d4c557188e0e6742f7f04b71d5e4a000a643c0a0'
+          }
+          $dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'verified-touchpanel-direct-rc')
+          foreach ($entry in $expected.GetEnumerator()) {
+            $asset = @($release.assets | Where-Object name -CEQ $entry.Key)
+            if ($asset.Count -ne 1 -or $asset[0].digest -cne "sha256:$($entry.Value)") { throw "Unexpected GitHub digest for $($entry.Key)." }
+            $path = Join-Path $dir.FullName $entry.Key
+            Invoke-WebRequest -Uri $asset[0].browser_download_url -OutFile $path
+            if ((Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -cne $entry.Value) { throw "Checksum mismatch: $($entry.Key)." }
+          }
+          foreach ($name in @('TouchpanelDirect-1.0.0-rc.1-win-x64-unsigned.zip','TouchpanelDirect-1.0.0-rc.1-osx-arm64-adhoc.zip','TouchpanelDirect-1.0.0-rc.1-osx-x64-adhoc.zip')) {
+            $asset = @($release.assets | Where-Object name -CEQ $name)
+            if ($asset.Count -ne 1) { throw "Missing installer $name." }
+            $response = Invoke-WebRequest -Uri $asset[0].browser_download_url -Method Head -MaximumRedirection 10
+            if ($response.StatusCode -ne 200) { throw "Installer link unavailable: $name." }
+          }
+          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $dir.FullName $package))
+          try {
+            $entry = $zip.GetEntry('TouchpanelDirect.pkg')
+            if (!$entry) { throw 'Driver payload missing.' }
+            $stream = $entry.Open()
+            try { $hash = (Get-FileHash -InputStream $stream).Hash.ToLowerInvariant() } finally { $stream.Dispose() }
+            if ($hash -cne $expected['TouchpanelDirect.pkg']) { throw 'Driver payload mismatch.' }
+          } finally { $zip.Dispose() }
+          "path=$(Join-Path $dir.FullName $package)" | Add-Content -LiteralPath $env:GITHUB_OUTPUT -Encoding utf8NoBOM
+      - name: Authenticate to NuGet
+        if: inputs.publish
+        id: nuget
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
+        with:
+          user: oznetmaster
+      - name: Publish verified driver package
+        if: inputs.publish
+        shell: pwsh
+        env:
+          PACKAGE_PATH: ${{ steps.package.outputs.path }}
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push $env:PACKAGE_PATH --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --no-symbols
+          if ($LASTEXITCODE) { throw 'NuGet did not accept the prerelease.' }

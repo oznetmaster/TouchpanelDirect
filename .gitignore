@@ -56,3 +56,9 @@
 *.pkg
 *.dll
 *.exe
+
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/TouchpanelDirectNuGet.yml
