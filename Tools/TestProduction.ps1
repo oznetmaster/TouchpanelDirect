@@ -31,12 +31,12 @@ foreach($doc in "README.md","docs/Compatibility.md","docs/FirstRoom.md","docs/In
     $content=Get-Content -LiteralPath "$root/$doc" -Raw
     if($content -notmatch "TSW-1070R" -or $content -match "(?i)\bbeta\b|production release|No macOS installer"){throw "Check $doc"}
 }
-foreach($doc in 'README.md','docs/Compatibility.md','docs/GettingStarted.md','docs/Handbook.html','Installer/Setup.html'){
+foreach($doc in 'README.md','CHANGELOG.md','docs/ReleaseNotes.md','docs/Compatibility.md','docs/GettingStarted.md','docs/Handbook.html','Installer/Setup.html'){
     if(!(Select-String -SimpleMatch '1.0.0-rc.1' -Quiet -LiteralPath "$root/$doc")){throw "Missing RC label in $doc"}
 }
 "PASS $count digests, version 1.0.0 runtime and residential panel guidance"
 $links=0
-foreach($file in Get-ChildItem "$root/README.md","$root/docs/*.md"){
+foreach($file in Get-ChildItem "$root/README.md","$root/CHANGELOG.md","$root/docs/*.md"){
     foreach($m in [regex]::Matches([IO.File]::ReadAllText($file.FullName),'\]\(([^)]+)\)')){
         $ref=$m.Groups[1].Value
         if($ref -match '^https?://'){continue}

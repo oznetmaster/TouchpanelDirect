@@ -98,6 +98,18 @@ app.MapPost("/sites/add", async Task<IResult> (Site input) =>
         return Results.Problem("Check the local processor list, file permissions and paths. Close other installer sessions and try again.", statusCode: 409);
     }
 });
+static bool IsUnreachable(Exception error)
+{
+    for (Exception? cause = error; cause != null; cause = cause.InnerException)
+    {
+        if (cause is System.Net.Sockets.SocketException socket &&
+            socket.SocketErrorCode is System.Net.Sockets.SocketError.HostUnreachable
+                or System.Net.Sockets.SocketError.NetworkUnreachable)
+            return true;
+    }
+    return false;
+}
+
 app.MapPost("/read/{index:int}",async (int index,HttpContext ctx)=>{
     if(index<0 || index>=sites.Length || !ProcessorList.Available)return Results.BadRequest();
     try {
@@ -158,6 +170,8 @@ app.MapPost("/read/{index:int}",async (int index,HttpContext ctx)=>{
         return Results.Json(new{drivers,archives=site.EnableCommissioning ? LiveCommissioning.Archives(site.Host,auth.CertificateSha256) : Array.Empty<object>(),rooms=rooms.Select(r=>new{r.Id,r.Name,devices=devices
             .Where(d=>d.LocationId==r.Id && !string.IsNullOrWhiteSpace(d.Name))
             .Select(d=>new{d.Id,d.Name,d.Model})})});
+    } catch (Exception ex) when (OperatingSystem.IsMacOS() && IsUnreachable(ex)) {
+        return Results.Json(new { code = "networkUnreachable" }, statusCode: 503);
     } catch(Exception ex) {
         return Results.Problem("Cannot read the processor. Check the saved DevTools connection and network. ("+ex.GetType().Name+")");
     }

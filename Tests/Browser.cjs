@@ -25,9 +25,32 @@ server.listen(0,'127.0.0.1',()=>{
 async function test(){
  const log=document.createElement('output');document.body.prepend(log);
  try{
+ const fetchBefore=window.fetch,macBefore=registration.mac;
+ try{
+  registration.mac=true;
+  let calls=0,waits=0;
+  const offline=()=>new Response(JSON.stringify({code:'networkUnreachable'}),{status:503});
+  const wait=async ms=>{if(ms!==4000)throw Error('Retry delay');waits++};
+  window.fetch=async path=>{
+   if(path!=='/read/3')throw Error('Only inventory reads can retry');
+   return ++calls===1?offline():new Response('{"rooms":[]}');
+  };
+  const result=await readSelection({index:3},wait);
+  if(!result.rooms||calls!==2||waits!==1)throw Error('Local Network recovery');
+  calls=waits=0;
+  window.fetch=async()=>{calls++;return offline()};
+  let reason='';
+  try{await readSelection({index:3},wait)}catch(e){reason=e.message}
+  if(!reason.includes('Local Network')||calls!==2||waits!==1)throw Error('Local Network guidance');
+  calls=waits=0;
+  window.fetch=async()=>{calls++;return new Response('{}',{status:401})};
+  try{await readSelection({index:3},wait)}catch{}
+  if(calls!==1||waits!==0)throw Error('Retried an authentication error');
+ }finally{window.fetch=fetchBefore;registration.mac=macBefore;msg()}
  const click=async id=>{const el=document.querySelector('[data-do="'+id+'"]:not(:disabled)');if(!el||el.disabled)throw Error('Missing '+id);el.click();await Promise.resolve();await Promise.resolve()};
  const set=(name,v)=>{const el=document.querySelector('[data-bind="'+name+'"]');if(!el)throw Error(name);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))};
  const help=id=>{const b=document.querySelector('[data-guide="'+id+'"]');if(!b)throw Error('Missing help '+id);b.focus();b.click();const g=document.getElementById('fieldGuide');if(!g.open||g.querySelector('section:not([hidden])').id!==(id||'start'))throw Error('Topic '+id);document.getElementById('guideClose').click();if(document.activeElement!==b)throw Error('Help lost focus')};
+ if(!document.title.startsWith('Setup · Touchpanel Direct'))throw Error('Setup tab title');
  help('');help('connect');help('house');
  if(document.getElementById('guideTopic').options.length!==15)throw Error('Handbook incomplete');
  if(!document.querySelector('#simpl').textContent.includes('SimplMapping.csv')||!document.querySelector('#move').textContent.includes('Review restore')||!document.querySelector('#connect').textContent.includes('SDK 29'))throw Error('Missing dealer guidance');
@@ -317,9 +340,36 @@ async function test(){
   }
  }
  document.documentElement.style.removeProperty('color-scheme');
- quit.remove();
+ let attempts=0;
+ const fakeTab={history:{length:2},close(){attempts++}};
+ closeInstallerTab(fakeTab);
+ if(attempts)throw Error('Existing tab with browsing history was closed');
+ fakeTab.history.length=1;
+ closeInstallerTab(fakeTab);
+ if(attempts!==1)throw Error('Fresh installer tab was left open');
+ const originalClose=window.close;
+ const originalConfirm=window.confirm;
+ const initialTitle=document.title;
+ let closeCalls=0,quitCalls=0;
+ window.close=()=>{closeCalls++};
+ const acceptQuit=async route=>{if(route!=='quit')throw Error('Unexpected call');quitCalls++;return {closed:true}};
+ api=acceptQuit;
+ window.confirm=()=>false;
+ await command('quitInstaller');
+ if(quitCalls||closeCalls||document.title!==initialTitle)throw Error('Cancelled quit changed tab');
+ window.confirm=()=>true;
+ api=async()=>({closed:false});
+ let failed=false;
+ try{await command('quitInstaller')}catch{failed=true}
+ if(!failed||closeCalls||document.title!==initialTitle)throw Error('Unconfirmed quit changed tab');
+ api=acceptQuit;
+ await command('quitInstaller');
+ if(quitCalls!==1||closeCalls!==(history.length===1?1:0)||document.title!=='Closed · Touchpanel Direct'||
+    !document.body.textContent.includes('⌘W'))throw Error('Quit tab fallback');
+ window.close=originalClose;
+ window.confirm=originalConfirm;
  api=beforeApi;
- log.textContent='PASS header contrast, platform backup, first room, review and restore, gateway selector and multiple RF IDs, first platform and child, blank-panel commissioning, VTZ review, cancellation and deployment, browser wizard, planner, export, read-only site, cancellation, room creation, panel assignment, profile update and selective action binding';
+ log.textContent='PASS Local Network recovery and retry limits, setup and closed tab titles, quit confirmation and browser fallback, header contrast, platform backup, first room, review and restore, gateway selector and multiple RF IDs, first platform and child, blank-panel commissioning, VTZ review, cancellation and deployment, browser wizard, planner, export, read-only site, cancellation, room creation, panel assignment, profile update and selective action binding';
  }catch(e){log.textContent='FAIL '+e.message}
  await fetch('/result',{method:'POST',body:log.textContent});
 }

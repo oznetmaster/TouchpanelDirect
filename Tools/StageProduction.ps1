@@ -43,8 +43,8 @@ if($PSCmdlet.ParameterSetName -eq 'Signed'){
   & "$PSScriptRoot/SignWindows.ps1" -Directory "$stage/publish" -Thumbprint $Thumbprint -TimestampServer $TimestampServer -Store $Store
 }else{Write-Warning 'Unsigned Windows candidate for local qualification.'}
 foreach($f in $files){Copy-Item -LiteralPath "$stage/publish/$f" -Destination $app}
-Copy-Item -LiteralPath 'LICENSE','README.md' -Destination $root
-Copy-Item -LiteralPath 'docs/Compatibility.md','docs/FirstRoom.md','docs/Installer.md','docs/PlatformTransition.md','docs/SimplToHome.md' -Destination "$root/docs"
+Copy-Item -LiteralPath 'LICENSE','README.md','CHANGELOG.md' -Destination $root
+Copy-Item -LiteralPath 'docs/ReleaseNotes.md','docs/Compatibility.md','docs/FirstRoom.md','docs/Installer.md','docs/PlatformTransition.md','docs/SimplToHome.md' -Destination "$root/docs"
 Copy-Item -LiteralPath 'docs/examples/Entrance.json','docs/examples/SimplMapping.csv' -Destination "$root/docs/examples/"
 Copy-Item Tools/StartKit.cmd "$root/Start Touchpanel Direct.cmd"
 $ui=[IO.File]::ReadAllText("$app/Setup.html")

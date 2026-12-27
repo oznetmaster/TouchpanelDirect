@@ -362,11 +362,29 @@ function edit(){dirty=true;revision++}
 function clearProfile(){entry=profile=base=vt=null;room={};dirty=false;revision++}
 async function api(route,payload){
  const r=await fetch('/'+route,{method:'POST',headers:{'X-Setup':key,...(payload?{'Content-Type':'application/json'}:{})},cache:'no-store',body:payload?JSON.stringify(payload):undefined});
+ if(r.status===503&&route.startsWith('read/')&&registration.mac){
+  const problem=await r.clone().json().catch(()=>({}));
+  if(problem?.code==='networkUnreachable'){
+   const error=Error('This Mac cannot reach the processor. Check Wi-Fi or Ethernet and System Settings → Privacy & Security → Local Network → Touchpanel Direct. After allowing access, select the processor or refresh again.');
+   error.networkUnreachable=true;
+   throw error;
+  }
+ }
  if(!r.ok&&payload)throw Error((await r.json().catch(()=>({}))).detail||'Could not verify the change. Refresh before trying again.');
  if(!r.ok)throw Error('Cannot read Home. Check the saved connection, certificate and network, then try again.');
  return r.json()
 }
 let registration={canRegister:false,supported:false};
+async function readSelection(selected,delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))){
+ const route='read/'+selected.index;
+ try{return await api(route)}
+ catch(error){
+  if(!registration.mac||!error.networkUnreachable)throw error;
+  msg('Waiting for the local network. If macOS asks, allow Touchpanel Direct to connect. Retrying once…',false);
+  await delay(4000);
+  return api(route);
+ }
+}
 function addProcessor(){
  $screen.innerHTML=heading('Add processor','Save a connection on this computer. Home is unchanged until you choose a processor and apply a reviewed change.')+
  '<form id="addSite" class="box" autocomplete="off">'+
@@ -1241,6 +1259,8 @@ function designAction(c){
 }
 
 function render(n=step){
+ const context=site?site.name:n?'Offline project':'Setup';
+ document.title=context+' · Touchpanel Direct'+(live&&location.port?' · '+location.port:'');
  step=n;msg();$('site').textContent=site?site.name+'  ·  '+site.host:step?'Offline project':'Choose processor';
  document.querySelector('nav').innerHTML=(n===5?['Processor','Profiles','Room design']:labels).map((l,i)=>'<button '+((i===n||n===5&&i===2)?'aria-current="step"':'')+' data-do="step'+i+'" '+(i>n||n===5&&i===2?'disabled':'')+'><b>'+(i<n?'✓':i+1)+'</b>'+l+'</button>').join('');
  $screen.innerHTML=[processor,choose,sources,buttons,review,design][n]();if(n===5)checkDesign();
@@ -1262,13 +1282,23 @@ async function verifyCurrent(){
  const fresh=await api('read/'+site.index),same=fresh.drivers.find(d=>d.id===entry.d.id);
  if(!same||same.platform?.revision!==entry.d.platform?.revision||same.model!==entry.d.model||same.version!==entry.d.version||Object.keys({...entry.d.values,...same.values}).some(k=>same.values[k]!==entry.d.values[k]))throw Error('The driver or its profile settings changed in Home. Save your draft, reopen the installation and review the new settings.');
 }
+function closeInstallerTab(tab){
+ // Keep the user’s back history in a reused tab. The browser may also refuse to close a new tab.
+ if(tab.history.length===1)tab.close();
+}
 async function command(c){
  if(busy)return;
  if(c==='addProcessor')return addProcessor();
  if(c==='cancelProcessor')return render(0);
  if(c==='quitInstaller'){
-  if(!confirm('Close Touchpanel Direct? Save your changes first. This closes all tabs for this session.'))return;
-  await api('quit');dirty=false;document.body.innerHTML='<main><h1>Installer closed</h1><p>You can close this browser tab.</p></main>';return
+  if(!confirm('Quit Touchpanel Direct? Save your changes first. This ends the session for all its tabs.'))return;
+  const result=await api('quit');
+  if(!result.closed)throw Error('Could not confirm that the installer stopped.');
+  dirty=false;
+  document.title='Closed · Touchpanel Direct';
+  document.body.innerHTML='<main><h1>Installer closed</h1><p>You can close this tab with ⌘W.</p></main>';
+  closeInstallerTab(window);
+  return
  }
  if(['migrateSave','migrateFill','migrateRestore'].includes(c))return migration(c);
  if(c==='firstPlatform')return installFirst();
@@ -1286,7 +1316,7 @@ async function command(c){
  if(c==='offline'){home=site=null;entries=[];render(1);return}
  if(c==='reload'||c.startsWith('site')){
  const selected=c==='reload'?site:sites[+c.slice(4)];msg('Reading '+selected.name+'…',false);
- const h=await api('read/'+selected.index),found=catalogue(h);home=h;entries=found;site=selected;render(1);return
+ const h=await readSelection(selected),found=catalogue(h);home=h;entries=found;site=selected;render(1);return
  }
  if(c.startsWith('open')){const e=entries[+c.slice(4)];openProfile(e.value,e,e.type);return}
  if(c.startsWith('new')){const t=c.slice(3);openProfile(templates[t],null,t);return}

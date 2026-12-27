@@ -1,6 +1,34 @@
 # Touchpanel Direct for Crestron Home
 
-**Design the controls around the way people use the house.** Touchpanel Direct connects custom VT Pro-e projects on compatible Crestron touchscreens and remotes to Crestron Home. Home runs the equipment and automation. The dealer decides what each person sees, which controls belong together and what a press should do.
+**Build a new interface or bring a familiar one into Crestron Home.** Touchpanel Direct connects custom VT Pro-e projects to Crestron Home. You choose the screens, labels, button layout and navigation. Home runs the equipment and automation. A household can use custom panels, handheld remotes and Crestron Go on an iPad alongside the native Home interface.
+
+## Two ways to design a Home installation
+
+| Create a new VT Pro-e project | Migrate an existing VT Pro-e project |
+| --- | --- |
+| Start with what someone needs to do in a particular place. An entrance panel might put **Arrive**, **Leave** and the hall lights within one tap. A bedside remote might put **Reading** and **Good night** on physical buttons. | Start with what people already know. Keep a familiar layout, button positions and useful joins as the equipment and automation move from SIMPL to Home. |
+| Choose a compatible panel or Go-Tablet, draw the pages in VT Pro-e, and assign joins. Map the presses in the installer and program the actions in Home. A room can control lighting and shades without any media equipment. | Trace each press and feedback signal in the original program. Map the joins, recreate the intended actions in Home and check the results with the owner. The installer does not convert SIMPL logic automatically. |
+| [Build two scene buttons from a blank project](docs/FirstRoom.md) · [Example profile](docs/examples/Entrance.json) | [Work through a SIMPL migration](docs/SimplToHome.md) · [Join worksheet](docs/examples/SimplMapping.csv) |
+
+### How we used both on our sample systems
+
+We migrated an existing VT Pro-e project to Home and built new projects alongside it, including a **Crestron Go** interface for an iPad. The wall panel could keep its familiar controls. The iPad had room for a source menu, dedicated player pages, Roku app icons and a **Room Off** button. On the iPad we tested source selection, navigation, shutdown and reconnect with current feedback. [See the Go-Tablet setup and test limits](docs/PlatformTransition.md#go-and-app-grids).
+
+The projects can look different and still control the same room. Assign each interface to the same room child and give it a profile that matches its joins. For example, a wall button and an iPad tile can both trigger the same Home sequence. The installer can add a new interface without rebuilding the existing panel or duplicating the sequence.
+
+## Download the installer
+
+Open [GitHub Releases](https://github.com/oznetmaster/TouchpanelDirect/releases), choose **1.0.0-rc.1** when available and expand **Assets**. Download the ZIP for your computer and `SHA256SUMS.txt`. [Verify the download](docs/GettingStarted.md) and extract the entire ZIP.
+
+| Computer | ZIP filename ends in | Open |
+| --- | --- | --- |
+| Windows x64 | `win-x64-unsigned.zip` | `Start Touchpanel Direct.cmd` |
+| Mac with Apple silicon | `osx-arm64-adhoc.zip` | `Touchpanel Direct.app` |
+| Mac with Intel processor | `osx-x64-adhoc.zip` | `Touchpanel Direct.app` |
+
+Each kit contains the local installer, the same Home driver, the handbook and examples. The separate `TouchpanelDirect.pkg` is for Crestron Home. The **Source code** archives are for developers. You do not need NuGet to download the installer.
+
+## Before you start
 
 > **Pre-release · Version 1.0.0-rc.1 · SDK 29 · Windows x64 and macOS.** Review the [tested Home versions and limits](docs/Compatibility.md) before planning a site.
 
@@ -8,11 +36,9 @@
 
 **Check the panel first.** Crestron Home-only residential touchpanels (-R models, including TSW-1070R) cannot run a custom VT Pro-e project and are incompatible with Touchpanel Direct. Keep them on the native Home interface. For Direct, check the full model number and confirm that the panel supports User Project mode before ordering or reusing it.
 
-## When the standard interface leaves a gap
+[Changelog](CHANGELOG.md) · [Release notes](docs/ReleaseNotes.md)
 
-On a new installation the customer may want the entrance screen to answer a simple question. “What do I need as I walk out?” A dealer can put **Leave**, **Lights** and **Shades** on one page, use the customer’s own names and arrange the controls for that particular wall. A Leave button can run a Home sequence that recalls a lighting scene and moves selected shades, where those actions are available.
-
-The same approach can run through the house.
+## Across the house
 
 | Where | What the owner sees | What the installer programs |
 | --- | --- | --- |

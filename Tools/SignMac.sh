@@ -36,6 +36,37 @@ test -f "$kit/docs/Handbook.html"
 test -f "$kit/Notices/DevTools-LICENSE.txt"
 cmp "$kit/TouchpanelDirect.pkg" "$app/Contents/MacOS/TouchpanelDirect.pkg"
 test "$(shasum -a 256 "$kit/TouchpanelDirect.pkg" | cut -d ' ' -f1)" = 6a44a58297c43352d93319f1df20b7727744d50f8ee27998e637b14a7d9027b2
+# Every .NET host of this runtime version inherits the SDK executable's Mach-O UUID.
+# Derive a per-build ID before signing. Accept only a single thin 64-bit Mach-O host.
+/usr/bin/python3 - "$exe" "$rid" <<'PY'
+import hashlib,pathlib,struct,sys,uuid
+path=pathlib.Path(sys.argv[1])
+data=bytearray(path.read_bytes())
+magic,cpu,_,ft,count,size=struct.unpack_from('<6I',data)
+if (magic,ft,cpu)!=(0xfeedfacf,2,{'osx-arm64':0x100000c,'osx-x64':0x1000007}[sys.argv[2]]) or size>len(data)-32:
+    raise SystemExit('Unexpected Mac executable')
+end=32+size
+pos=32
+offsets=[]
+for i in range(count):
+    cmd,n=struct.unpack_from('<II',data,pos)
+    if n<8 or n%8 or pos+n>end: raise SystemExit('Malformed load command')
+    if cmd==0x1b:
+        if n!=24: raise SystemExit('Malformed LC_UUID')
+        offsets.append(pos+8)
+    pos+=n
+if pos!=end or len(offsets)!=1: raise SystemExit('Expected one LC_UUID')
+offset=offsets[0]
+old=uuid.UUID(bytes=bytes(data[offset:offset+16]))
+stamp=hashlib.sha256(data)
+for name in ['TouchpanelDirect.dll','Setup.html','TouchpanelDirect.pkg']:
+    stamp.update(hashlib.sha256(path.with_name(name).read_bytes()).digest())
+value=uuid.uuid5(uuid.NAMESPACE_DNS,'com.oznetmaster.touchpaneldirect.'+sys.argv[2]+'.'+stamp.hexdigest())
+if old==value: raise SystemExit('UUID unchanged')
+data[offset:offset+16]=value.bytes
+path.write_bytes(data)
+print('Build UUID',old,'=>',value)
+PY
 cat > "$scratch/entitlements.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

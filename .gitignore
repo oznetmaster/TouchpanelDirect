@@ -4,6 +4,7 @@
 !/.gitattributes
 !/LICENSE
 !/README.md
+!/CHANGELOG.md
 !/Directory.Packages.props
 !/global.json
 !/Platform/
@@ -34,6 +35,7 @@
 !/Tools/SignMac.sh
 !/Tools/SignWindows.ps1
 !/Tools/StageProduction.ps1
+!/Tools/StageDriverNuGet.ps1
 !/Tools/StageMacPreview.ps1
 !/Tools/TestProduction.ps1
 !/Tools/StartKit.cmd

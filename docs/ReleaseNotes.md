@@ -4,6 +4,8 @@ This first public release candidate pairs a Crestron Home SDK 29 platform driver
 
 One platform serves the house. Each participating room has its own child, panel assignments, join mappings and programmable events. The installer can review bindings, back up and restore Touchpanel Direct settings, and deploy compiled projects with rollback on supported panels. The included SIMPL migration guide and worksheet help map existing joins to Home actions. Review each action and test it with the actual equipment.
 
+You can design a [new interface](FirstRoom.md) and [migrate existing panels](SimplToHome.md) in the same installation. We used both approaches on our sample systems, including a new [Crestron Go project for iPad](PlatformTransition.md#go-and-app-grids). See the [changelog](../CHANGELOG.md) for feature details.
+
 ## Choose your download
 
 | Computer | ZIP | Requirements |

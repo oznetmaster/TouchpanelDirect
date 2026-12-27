@@ -60,7 +60,7 @@ foreach($rid in 'osx-arm64','osx-x64'){
     $files[$path]=$doc.FullName
    }
   }
-  foreach($leaf in 'README.md','LICENSE'){$files[$leaf]="$support/$leaf"}
+  foreach($leaf in 'README.md','CHANGELOG.md','LICENSE'){$files[$leaf]="$support/$leaf"}
   $files['TouchpanelDirect.pkg']="$ProductionStage/TouchpanelDirect.pkg"
   $versions=(Get-Content "$out/TouchpanelDirect.runtimeconfig.json" -Raw|ConvertFrom-Json).runtimeOptions.includedFrameworks
   foreach($v in $versions){

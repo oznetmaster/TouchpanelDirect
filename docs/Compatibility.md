@@ -12,6 +12,10 @@ Crestron lists the residential variants in its [70 Series firmware notes](https:
 
 The Neil Colvin Touchpanel Direct package **1.0.000.0000** was built with Crestron Drivers SDK 29.0.10 and declares SDK **29.0000.0000**. Dealers do not need the SDK installed. Use Configure Pro for the Home version on the processor. Early Access is not required for Touchpanel Direct. Check the requirements of each equipment driver separately.
 
+## Installer checks
+
+On Apple silicon, the 1.0.0-rc.1 installer opened in Safari, read a saved read-only processor and refreshed the profiles. With a fresh test app identity, the first network connection failed while macOS requested Local Network permission. After approval the installer retried once and loaded the profiles. Cancelling Quit kept the session open. Confirming Quit closed the fresh tab and stopped the local server. A separate simulation checked the guidance after two network failures. Native Intel Mac operation remains unverified.
+
 ## Evidence by build
 
 Build 24 replaces the fixed startup Mute delay with room feedback. Use a matching room audio target. See [startup Mute](Installer.md#mute-during-room-startup) for the scope of event programming and recovery.

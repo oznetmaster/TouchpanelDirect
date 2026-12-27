@@ -62,6 +62,12 @@ On Windows see the path example in **Help**. Use **Add processor** to enter a na
 
 Save processor remembers the site. Keep the original account, bindings file and store. On a Mac use **Quit installer** before handing the computer to someone else. Keep protected backups on the original computer and account. They depend on DPAPI on Windows and a separate recovery key in Keychain on Mac. They cannot be transferred between operating systems. Keep a separate Home backup and original project files. See [recovery](PlatformTransition.md).
 
+## First connection on a Mac
+
+macOS may ask for two permissions. Keychain lets the installer read a saved login. Local Network lets it reach the processor. If you recognise the installer and want to connect, allow both. If the network is unreachable when you select a processor or refresh, the installer retries that inventory read once after four seconds. If the prompt took longer, select the processor again. Check **System Settings → Privacy & Security → Local Network → Touchpanel Direct** if it still cannot connect.
+
+Use **Quit installer** to end the session. Safari may keep the tab open. A tab labelled **Closed** is safe to close with **⌘W**.
+
 ## Recognising Keychain prompts on a Mac
 
 **Save processor** remembers the system on this Mac. Choose that system on the next visit. Keep its DevTools bindings file and named store in place. The installer saves references to logins. A copied project does not grant access on a different Mac.
