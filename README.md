@@ -2,9 +2,13 @@
 
 **Build a new interface or bring a familiar one into Crestron Home.** Touchpanel Direct connects custom VT Pro-e projects to Crestron Home. You choose the screens, labels, button layout and navigation. Home runs the equipment and automation. A household can use custom panels, handheld remotes and Crestron Go alongside the native Home interface.
 
-![Custom VT Pro-e page on a TSW-752 with 19 Roku app icons beside the navigation and playback controls](https://oznetmaster.github.io/TouchpanelDirect/images/tsw752-roku.png)
+![TSW-760 with twelve Roku apps beside a circular navigation pad, playback and volume controls](https://oznetmaster.github.io/TouchpanelDirect/images/tsw760-roku.png)
 
-*On the TSW-752, all 19 apps on this Roku fit beside the player controls. On the handheld, we show nine at a time and use the physical volume keys.*
+*On the TSW-760, the strip down the left selects a source. The grid on the right launches an app on the selected Roku.*
+
+<p align="center"><img src="https://oznetmaster.github.io/TouchpanelDirect/images/tsr302-apple-tv.png" alt="TSR-302 showing Apple TV apps, Control Centre and the paused track" width="240" height="320"> <img src="https://oznetmaster.github.io/TouchpanelDirect/images/tsr302-roku.png" alt="TSR-302 showing six Roku apps above the source strip" width="240" height="320"> <img src="https://oznetmaster.github.io/TouchpanelDirect/images/tsr310-roku.png" alt="TSR-310 showing nine Roku apps" width="213" height="320"></p>
+
+*Apple TV and Roku on the TSR-302, followed by Roku on the TSR-310. The extra row on the larger remote brings three more apps within reach.*
 
 [Read the illustrated article on custom VT Pro-e designs and SIMPL migration](https://oznetmaster.github.io/TouchpanelDirect/)
 
