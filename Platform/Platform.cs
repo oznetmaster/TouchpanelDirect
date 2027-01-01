@@ -141,6 +141,22 @@ namespace TouchpanelDirect
                         return Error(msg);
                     }
                 }
+                bool incremental;
+                try
+                {
+                    incremental = candidate != null && bridge != null &&
+                        maps.All(m => advertised.ContainsKey(m.Key)) && bridge.TryUpdateProfiles(candidate);
+                }
+                catch (System.Net.Sockets.SocketException)
+                {
+                    candidate?.Dispose();
+                    return Error("Go project port unavailable. Existing profiles retained.");
+                }
+                if (incremental)
+                {
+                    candidate.Dispose(); // Validation only. No listeners were started on the proposed bridge.
+                    replace = false;
+                }
                 var effective = replace ? candidate : bridge;
 
                 var existing = SubControllers.Select(c => (Room)c.Entity).ToArray();
@@ -179,7 +195,7 @@ namespace TouchpanelDirect
                 foreach (var room in existing)
                 {
                     var revised = byKey[room.Map.Key];
-                    if (replace || room.Map.Mode != revised.Mode || room.Map.Retained != revised.Retained)
+                    if (replace || incremental || room.Map.Mode != revised.Mode || room.Map.Retained != revised.Retained)
                         room.ApplyControls(revised, effective);
                 }
                 return null;

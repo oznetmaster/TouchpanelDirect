@@ -85,11 +85,11 @@ async function test(){
  if(document.querySelector('[data-do="apply:80"]'))throw Error('Read-only site allows write');
  sites[0].enableCommissioning=true;
  home.drivers[0].compatible=false;
- home.drivers[0].commissioningVersion='1.0.000.0000';
+ home.drivers[0].commissioningVersion='1.1.000.0151';
  if(writable(home.drivers[0])||!platformRooms().includes('Read only.'))throw Error('Incompatible platform enabled');
  const pulls=api,writes=[];
  api=async(route,payload)=>{
-  if(!payload){const h=await pulls();h.drivers[0].version='1.0.000.0000';h.drivers[0].compatible=true;return h}
+  if(!payload){const h=await pulls();h.drivers[0].version='1.1.000.0151';h.drivers[0].compatible=true;return h}
   if(route!=='apply/0'||payload.parent!==80||payload.revision!=='r1')throw Error('Destination');
   writes.push(payload);return {verified:true,child:payload.child||92,location:payload.location||11,run:'test'}
  };
@@ -258,9 +258,9 @@ async function test(){
  const beforeApi=api;
  let created=false,reviewCount=0;
  api=async(route,payload)=>{
-  if(route==='read/0')return created?{...clean,drivers:[{id:85,model:'Touchpanel Direct',values:{},version:'1.0.000.0000',compatible:true,platform:{revision:'fresh',unmatched:[],rooms:[{location:20,childId:86,label:'Office',devices:[43],panels:[]}]}}]}:clean;
+  if(route==='read/0')return created?{...clean,drivers:[{id:85,model:'Touchpanel Direct',values:{},version:'1.1.000.0151',compatible:true,platform:{revision:'fresh',unmatched:[],rooms:[{location:20,childId:86,label:'Office',devices:[43],panels:[]}]}}]}:clean;
   if(route!=='platform/0'||payload.location!==20||payload.devices[0]!==43)throw Error('First platform target');
-  if(!payload.review){reviewCount++;return {room:'Office',review:'abcdef',version:'1.0.000.0000',events:1,import:true}}
+  if(!payload.review){reviewCount++;return {room:'Office',review:'abcdef',version:'1.1.000.0151',events:1,import:true}}
   if(payload.review!=='abcdef')throw Error('Unreviewed platform');
   created=true;return {parent:85,child:86,location:20,verified:true,run:'example'}
  };
@@ -271,7 +271,7 @@ async function test(){
  if(!document.querySelector('#devicesFirst input').checked)throw Error('First room migration selection');
  window.confirm=()=>false;await command('firstPlatform');
  if(created||reviewCount!==1)throw Error('Platform cancel');
- window.confirm=t=>t.includes('Office')&&t.includes('1.0.000.0000');
+ window.confirm=t=>t.includes('Office')&&t.includes('1.1.000.0151');
  await command('firstPlatform');
  if(!created||document.getElementById('initialRoom')||!document.querySelector('[data-do="panel:85:20"]'))throw Error('First platform placement');
  const migrated=home;

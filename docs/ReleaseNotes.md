@@ -1,22 +1,34 @@
-# Touchpanel Direct 1.0.0-rc.1
+# Touchpanel Direct 1.1.0-rc.1
 
-This first public pre-release pairs a Crestron Home SDK 29 platform driver with a local, browser-based installer. A custom VT Pro-e project can put the controls a household uses most on one screen. For example, an entrance panel can recall a lighting scene or move shades through Home programming, while a handheld remote in the same house controls a media room.
+This release candidate pairs a Crestron Home SDK 29 platform driver with a local, browser-based installer. A custom VT Pro-e project can put the controls a household uses most on one screen. For example, an entrance panel can recall a lighting scene or move shades through Home programming, while a handheld remote in the same house controls a media room.
 
 One platform serves the house. Each participating room has its own child, panel assignments, join mappings and programmable events. The installer can review bindings, back up and restore Touchpanel Direct settings, and deploy compiled projects with rollback on supported panels. The included SIMPL migration guide and worksheet help map existing joins to Home actions. Review each action and test it with the actual equipment.
 
 You can design a [new interface](FirstRoom.md) and [migrate existing panels](SimplToHome.md) in the same installation. We used both approaches on our sample systems, including a new [Crestron Go project for iPad](PlatformTransition.md#go-and-app-grids). See the [changelog](../CHANGELOG.md) for feature details.
 
+## Changes in 1.1
+
+The SDK 29 platform driver reports version **1.1.000.0151**.
+
+- Switched panel feedback to event-driven updates and asynchronous CIP and image transfers. Each connection preserves write order.
+- Reused prepared images across panels and accelerated Roku artwork resizing. Compatible Apple JPEGs can be served directly.
+- Added shared Apple TV and Roku grids with optional preconfigured VT Pro-e subpages. The processor can serve artwork locally. A missing picture leaves the app name usable.
+- When the app list changes, the driver clears displaced graphics and their old actions. It uses the current list when you reopen a grid or a panel requests its joins.
+- Improved source following after quiet periods and reconnects. Repeated equivalent room snapshots no longer trigger duplicate status feedback.
+- The installer accepts commissioning receipts and migration backups from 1.0.0-rc.1 (driver 1.0.000.0000). Existing site and device identity checks still apply.
+- The project scanner reads indirect graphic path serial joins. Review the [grid setup](LiveGrids.md) before changing the panel profile.
+
 ## Choose your download
 
-**Why a pre-release?** We are waiting only for production signing of the Windows and Mac installers. We plan to ship the same driver and installer in 1.0.0, with Windows code signing and Apple Developer ID signing and notarisation. Signing changes the download checksums.
+**Why a pre-release?** The installers still await production signing. Check the download and first-launch instructions for your platform.
 
 | Computer | ZIP | Requirements |
 | --- | --- | --- |
-| Windows x64 | `TouchpanelDirect-1.0.0-rc.1-win-x64-unsigned.zip` | ASP.NET Core Runtime 10 x64 and a current browser |
-| Mac with Apple silicon | `TouchpanelDirect-1.0.0-rc.1-osx-arm64-adhoc.zip` | Bundled runtime and a current browser |
-| Intel Mac | `TouchpanelDirect-1.0.0-rc.1-osx-x64-adhoc.zip` | Bundled runtime. Native Intel operation remains unverified. |
+| Windows x64 | `TouchpanelDirect-1.1.0-rc.1-win-x64-unsigned.zip` | ASP.NET Core Runtime 10 x64 and a current browser |
+| Mac with Apple silicon | `TouchpanelDirect-1.1.0-rc.1-osx-arm64-adhoc.zip` | Bundled runtime and a current browser |
+| Intel Mac | `TouchpanelDirect-1.1.0-rc.1-osx-x64-adhoc.zip` | Bundled runtime. Native Intel operation remains unverified. |
 
-Every ZIP includes the same Home platform package, version 1.0.000.0000. The separate `TouchpanelDirect.pkg` is for Crestron Home. On a Mac, open **Touchpanel Direct.app**. Do not run the Crestron package in Apple Installer.
+Every ZIP includes the same Home platform package. Verify the exact manifest version and checksum against the release assets. The separate `TouchpanelDirect.pkg` is for Crestron Home. On a Mac, open **Touchpanel Direct.app**. Do not run the Crestron package in Apple Installer.
 
 ## Before you connect
 

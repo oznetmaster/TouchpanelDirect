@@ -43,6 +43,7 @@ namespace TouchpanelDirect.Runtime {
         [DataMember(IsRequired=true)] public int Version;
         [DataMember(IsRequired=true)] public string Name;
         [DataMember] public int MainJoin;
+        [DataMember] public bool HomeFollowsSource;
         [DataMember] public int StatusJoin;
         [DataMember] public int ControlOfflineJoin;
         [DataMember] public int SelectorId;
@@ -88,7 +89,7 @@ namespace TouchpanelDirect.Runtime {
 
             if (Grids != null)
                 foreach (var grid in Grids)
-                    if (grid.Matches(input) || input == grid.Prev || input == grid.Next)
+                    if (grid.Matches(input) || input == grid.Prev || input == grid.Next || input == grid.Toggle)
                         return true;
 
             return false;
@@ -160,6 +161,10 @@ namespace TouchpanelDirect.Runtime {
                     Check(widget!=m.InactiveWidget,"Inactive widget cannot be mapped");
                     m.widgets.Add(widget);
                 }
+                // Older profiles used the room state to turn a second Power
+                // report into a source selection. Power always means room off.
+                if(b.Press=="TogglePower") b.Press="PowerOff";
+                if(b.Release=="TogglePower") b.Release="PowerOff";
                 Check(b.When==null||b.When=="Always"||b.When=="Active","Unknown condition for "+id);
                 Check((b.Press!=null||b.Release!=null)&&(b.Press==null||m.Accept(b.Press))&&
                       (b.Release==null||m.Accept(b.Release)),"Invalid action for "+id);
@@ -183,14 +188,23 @@ namespace TouchpanelDirect.Runtime {
             }
             if(m.Grids!=null){
                 var gridSlots=new HashSet<int>();var events=new HashSet<int>();
+                // Paging keys may be shared between sources. A subpage button
+                // must never shadow a paging key from another source.
+                var paging = new HashSet<string>();
+                foreach (var item in m.Grids)
+                {
+                    if (item?.Prev != null) paging.Add(item.Prev);
+                    if (item?.Next != null) paging.Add(item.Next);
+                }
                 foreach(var g in m.Grids){
                     Check(g!=null&&g.Slot>=1&&g.Slot<=MaxSources&&m.bySlot[g.Slot]!=null&&gridSlots.Add(g.Slot),"Invalid grid source");
-                    g.Validate(used,events,m.inputs);
+                    g.Validate(used,events,m.inputs,paging);
+                    if (g.RokuIcons) g.BindRoku(m.ForPlayer(g.Slot)?.Source);
                 }
             }
             foreach(var player in m.AllPlayers())if(player.IconIds!=null){
                 player.Grid=m.Grids==null?null:Array.Find(m.Grids,g=>g.Slot==player.Slot);
-                Check(player.Grid!=null&&player.Grid.Icons.Length==player.IconIds.Length,"Missing playback grid or icon IDs");
+                Check(player.Grid!=null&&!player.Grid.Dynamic&&player.Grid.Icons.Length==player.IconIds.Length,"Missing playback grid or icon IDs");
                 var ids=new HashSet<string>();
                 foreach(var id in player.IconIds)Check(!string.IsNullOrEmpty(id)&&id.Length<=80&&ids.Add(id),"Invalid playback icon ID");
             }

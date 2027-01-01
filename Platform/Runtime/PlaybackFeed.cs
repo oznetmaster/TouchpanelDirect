@@ -82,7 +82,7 @@ namespace TouchpanelDirect.Runtime {
         }
 
         sealed class Entry { internal volatile Sample Latest; }
-        readonly Dictionary<string,Entry> sources=new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase);
+        volatile Dictionary<string,Entry> sources=new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase);
         readonly UdpClient socket;
         volatile bool disposed;
         internal PlaybackFeed(IEnumerable<string> names){
@@ -93,6 +93,16 @@ namespace TouchpanelDirect.Runtime {
             socket=new UdpClient(new IPEndPoint(IPAddress.Loopback,Playback.Port));
             socket.BeginReceive(Receive, null);
             note("Playback feedback listening on loopback");
+        }
+
+        internal void Configure(IEnumerable<string> names)
+        {
+            // Preserve the latest samples and the listening socket for retained players.
+            var prior = sources;
+            var next = new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase);
+            foreach (string name in names)
+                next[name] = prior.TryGetValue(name, out var entry) ? entry : new Entry();
+            sources = next;
         }
 
         void Receive(IAsyncResult result)
@@ -112,20 +122,28 @@ namespace TouchpanelDirect.Runtime {
             catch (SocketException) { Dispose(); }
         }
 
+        internal Action Changed;
         internal bool Accept(byte[] packet,int now){
             try{
                 var p=Playback.Decode(packet);
                 Entry e;
                 if(!sources.TryGetValue(p.Source,out e))return false;
                 e.Latest = new Sample(p, now);
+                Changed?.Invoke();
                 return true;
             }catch(Exception){return false;}
         }
-        internal Playback Read(string source,int now){
+        internal Playback Read(string source,int now) => Read(source,now,out _);
+        internal Playback Read(string source,int now,out int remaining){
+            remaining=0;
             Entry e;
             if(!sources.TryGetValue(source,out e))return null;
             var sample = e.Latest;
-            return sample != null && unchecked((uint)(now - sample.Received)) < 8000 ? sample.Value : null;
+            if(sample==null)return null;
+            uint age=unchecked((uint)(now-sample.Received));
+            if(age>=8000)return null;
+            remaining=8000-(int)age;
+            return sample.Value;
         }
         public void Dispose(){disposed=true;if(socket!=null)socket.Close();}
     }

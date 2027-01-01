@@ -52,6 +52,7 @@ Check(localPanel.Display(off) == off, "External off failed");
 Console.WriteLine("PASS isolated control page, bank, Home, external changes, power and routing");
 var peers=new System.Collections.Concurrent.ConcurrentDictionary<int,string>();
 var counters=new System.Collections.Concurrent.ConcurrentDictionary<int,int>();
+Action<int> notify = _ => { };
 using var hub=new PanelHub(_=>{}, spec=>{
     int r=spec.Site.RoomId;
     return new MediaView($"Room{r}-{counters.GetValueOrDefault(r)}",1);
@@ -59,9 +60,13 @@ using var hub=new PanelHub(_=>{}, spec=>{
     if(!down||action is not ("SelectSource" or "Custom1"))return "ignored";
     var r=c.Spec.Site.RoomId;
     if(children[r].SelectDevice(action=="Custom1"?9000:r*10))
+    {
         counters.AddOrUpdate(r,1,(_,n)=>n+1);
+        notify(c.Spec.Id);
+    }
     return action;
 },IPAddress.Loopback,0,0,ep=>peers[ep.Port]);
+notify = hub.Changed;
 hub.ControlUnavailable = (_, _) => false;
 using var adapterHistory = new InputHistory((_, _) => { });
 hub.Capture = _ => adapterHistory;

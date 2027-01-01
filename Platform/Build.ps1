@@ -24,6 +24,21 @@ $shared=$PSScriptRoot
 $WeatherDir="$PSScriptRoot/../../SimpleWeather/SimpleWeather/bin/Release/net472"
 $MergeDir="$PSScriptRoot/../Tools/merge16"
 $compilerArgs+=@("$PSScriptRoot/ControlNotices.cs","$PSScriptRoot/PanelBridge.cs","$PSScriptRoot/MediaCoordinator.cs","$PSScriptRoot/../Media36/NowPlaying.cs","/reference:$WeatherDir/SimpleWeather.dll","/reference:System.Net.Http.dll","/reference:System.Runtime.Serialization.dll")
+# Support a clean build without changing the installer package graph.
+function Resolve-IconPackage([string]$Id,[string]$Version,[string]$Relative,[string]$Expected) {
+    $file=Join-Path $PackageRoot "$Id/$Version/$Relative"
+    if (Test-Path -LiteralPath $file) { return $file }
+    $name="$Id.$Version"
+    $archive="$PSScriptRoot/obj/$name.zip"
+    if (!(Test-Path -LiteralPath $archive)) {
+        Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/$Id/$Version/$name.nupkg" -OutFile $archive
+    }
+    if ((Get-FileHash -LiteralPath $archive).Hash -ne $Expected) { throw "$Id package hash mismatch" }
+    Expand-Archive -LiteralPath $archive -DestinationPath "$PSScriptRoot/obj/$name" -Force
+    return "$PSScriptRoot/obj/$name/$Relative"
+}
+$iconDeps=@((Resolve-IconPackage 'sixlabors.imagesharp' '2.1.13' 'lib/net472/SixLabors.ImageSharp.dll' '329DA52B952054DF0D120F3916C846D58791CD5DBCCE73FFAA47C868F726AC42'),(Resolve-IconPackage 'system.text.encoding.codepages' '5.0.0' 'lib/net461/System.Text.Encoding.CodePages.dll' '609E6326A9153E9FBA7C4CD25CE9B0D6C352772801E51C7B4C9D13ACD4BFC2AE'))
+$compilerArgs+=@("$PSScriptRoot/RokuArtwork.cs","/reference:$($iconDeps[0])","/reference:System.Numerics.dll","/reference:$WeatherDir/System.Memory.dll")
 $compilerArgs += @(Get-ChildItem -LiteralPath "$PSScriptRoot/Runtime" -Filter '*.cs' -File | Sort-Object Name | Select-Object -ExpandProperty FullName)
 $fx='C:/Program Files (x86)/Reference Assemblies/Microsoft/Framework/.NETFramework/v4.7.2'
 $compilerArgs+=@('mscorlib','System','System.Core','System.Xml'|ForEach-Object {"/reference:$_.dll"})
@@ -41,7 +56,7 @@ $null = New-Item -Type Directory -Force $merge
 $deps = @(Get-ChildItem $WeatherDir -Filter *.dll | Where-Object {$_.Name -match '^(SimpleWeather|System\.|Microsoft\.Bcl\.|Hafner\.)'} |Select-Object -ExpandProperty FullName)
 $libs = @($refs | ForEach-Object {"/lib:$(Split-Path $_)"} |Sort-Object -Unique)
 Copy-Item $raw "$review/TouchpanelDirect.dll"
-$inputs=@("$review/TouchpanelDirect.dll")+$deps
+$inputs=@("$review/TouchpanelDirect.dll")+$deps+$iconDeps
 $inputs|Set-Content "$review/merge_inputs.txt" -Encoding utf8NoBOM
 $common=@('--manifest',"$shared/dependency-notices.json",'--driver-assembly',$inputs[0],'--merge-inputs',"$review/merge_inputs.txt",'--receipt',"$review/receipt.json")
 & $Python -B $NoticesTool stage @common --include-directory $review

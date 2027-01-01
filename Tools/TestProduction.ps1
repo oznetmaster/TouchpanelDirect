@@ -13,7 +13,7 @@ function Test-Digests([string]$folder){
     return $lines.Count
 }
 if((Test-Digests $Stage) -ne 2){throw 'Missing output'}
-$kit=Get-Item -LiteralPath "$Stage/TouchpanelDirect-1.0.0-rc.1-win-x64-unsigned.zip"
+$kit=Get-Item -LiteralPath "$Stage/TouchpanelDirect-1.1.0-rc.1-win-x64-unsigned.zip"
 $work=(New-Item -ItemType Directory -Path ("artifacts/production-check-"+[guid]::NewGuid().ToString('N'))).FullName
 [IO.Compression.ZipFile]::ExtractToDirectory($kit.FullName,$work)
 $root=Join-Path $work 'Touchpanel Direct'
@@ -26,15 +26,15 @@ if($runtime.Count -ne 13 -or $runtime.Name -contains 'PanelTransfer.ps1'){throw 
 foreach($file in $runtime){
     if((Get-FileHash -LiteralPath "$root/Installer/$($file.Name)").Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash){throw "Different runtime file $($file.Name)"}
 }
-if((Get-FileHash "$root/Installer/TouchpanelDirect.pkg").Hash -ne '6A44A58297C43352D93319F1DF20B7727744D50F8EE27998E637B14A7D9027B2'){throw 'Wrong driver'}
+if((Get-FileHash "$root/Installer/TouchpanelDirect.pkg").Hash -ne '1F4889BF7E3557B731DF2F7A559B0FD330779DDF36F0777437ABD5CB28781C68'){throw 'Wrong driver'}
 foreach($doc in "README.md","docs/Compatibility.md","docs/FirstRoom.md","docs/Installer.md","docs/SimplToHome.md","docs/Handbook.html","Installer/Setup.html"){
     $content=Get-Content -LiteralPath "$root/$doc" -Raw
     if($content -notmatch "TSW-1070R" -or $content -match "(?i)\bbeta\b|production release|No macOS installer"){throw "Check $doc"}
 }
 foreach($doc in 'README.md','CHANGELOG.md','docs/ReleaseNotes.md','docs/Compatibility.md','docs/GettingStarted.md','docs/Handbook.html','Installer/Setup.html'){
-    if(!(Select-String -SimpleMatch '1.0.0-rc.1' -Quiet -LiteralPath "$root/$doc")){throw "Missing pre-release version in $doc"}
+    if(!(Select-String -SimpleMatch '1.1.0-rc.1' -Quiet -LiteralPath "$root/$doc")){throw "Missing pre-release version in $doc"}
 }
-"PASS $count digests, version 1.0.0 runtime and residential panel guidance"
+"PASS $count digests, version 1.1.0 runtime and residential panel guidance"
 $links=0
 foreach($file in Get-ChildItem "$root/README.md","$root/CHANGELOG.md","$root/docs/*.md"){
     foreach($m in [regex]::Matches([IO.File]::ReadAllText($file.FullName),'\]\(([^)]+)\)')){

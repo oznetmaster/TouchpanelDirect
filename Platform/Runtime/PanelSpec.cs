@@ -67,10 +67,13 @@ namespace TouchpanelDirect.Runtime {
                     "Go connection test needs only D1 test, D2 reset and S1 status.");
             }
         }
+        internal bool SameTransport(PanelSpec b) =>
+            b != null && Id == b.Id && Address == b.Address && Go == b.Go && Touchpanel == b.Touchpanel &&
+            (Rf != 0) == (b.Rf != 0) && Project == b.Project && ConnectionTest == b.ConnectionTest;
+
         internal bool Equivalent(PanelSpec b){
             // Called only for panel-list/profile edits within an unchanged room configuration.
-            return b!=null&&Rf==b.Rf&&Id==b.Id&&Address==b.Address&&Go==b.Go&&Touchpanel==b.Touchpanel&&Room==b.Room&&
-                Project==b.Project&&profile==b.profile;
+            return SameTransport(b) && Rf == b.Rf && Room == b.Room && profile == b.profile;
         }
         internal static PanelSpec[] LoadPlatform(Installation site, string json)
         {
@@ -84,9 +87,17 @@ namespace TouchpanelDirect.Runtime {
             foreach (var group in all.GroupBy(p => p.Room))
             {
                 var apps = new Dictionary<int, string>();
+                var players = new Dictionary<int, string>();
                 foreach (var panel in group)
                 foreach (var grid in panel.Map.Grids ?? Array.Empty<TileGrid>())
                 {
+                    if (grid.Dynamic)
+                    {
+                        if (players.TryGetValue(grid.Slot, out var player))
+                            Mapping.Check(player == grid.Player, "Panels disagree on the player for this source slot");
+                        players[grid.Slot] = grid.Player;
+                        continue;
+                    }
                     var ids = panel.Map.ForPlayer(grid.Slot)?.IconIds;
                     for (int index = 0; index < grid.Icons.Length; index++)
                     {

@@ -12,7 +12,7 @@
 
 [Read the illustrated article on custom VT Pro-e designs and SIMPL migration](https://oznetmaster.github.io/TouchpanelDirect/)
 
-Join the discussion on [DEV](https://dev.to/oznetmaster/custom-touchpanels-and-remotes-for-crestron-home-lik), [Crestron Home Early Access & Beta](https://community.crestron.com/s/feed/0D5Pp00001CuNVdKAN) or [the Crestron programmers’ group on Groups.io](https://groups.io/g/crestron/topic/touchpanel_direct_for/122951969).
+Join the discussion on [DEV](https://dev.to/oznetmaster/custom-touchpanels-and-remotes-for-crestron-home-lik), [Crestron Home Early Access forum](https://community.crestron.com/s/feed/0D5Pp00001CuNVdKAN) or [the Crestron programmers’ group on Groups.io](https://groups.io/g/crestron/topic/touchpanel_direct_for/122951969).
 
 ## Two ways to design a Home installation
 
@@ -34,11 +34,19 @@ We moved an existing VT Pro-e project from SIMPL to Home and designed new projec
 
 Assign each interface to the same room child and give it a profile matching its joins. A wall button and an iPad tile can then trigger the same Home sequence without duplicating the programming.
 
+## Live app grids
+
+Use the same VT Pro-e layout for Apple TV and Roku. Each player supplies its installed apps. Touchpanel Direct updates each open grid when the player publishes a changed list. On a matching subpage project, changing pages usually takes a visibility change alone. Captions remain available while pictures load.
+
+Use the [matching player versions](docs/LiveGrids.md#receiving-changes) for the new Home programming events. Enable the grid on each participating player. Match the Home media source ID and the profile joins before loading a project. Existing fixed grids can stay in place.
+
+[Set up the player and grid](docs/PlatformTransition.md#live-app-grids) · [Plan the subpage joins and artwork](docs/LiveGrids.md)
+
 ## Download the installer
 
-**Why a pre-release?** We are waiting only for production signing of the Windows and Mac installers. We plan to ship the same driver and installer in 1.0.0, with Windows code signing and Apple Developer ID signing and notarisation. Signing changes the download checksums.
+**Why a pre-release?** The installers still await production signing. Check the download and first-launch instructions for your platform.
 
-Open [GitHub Releases](https://github.com/oznetmaster/TouchpanelDirect/releases), choose **1.0.0-rc.1** when available and expand **Assets**. Download the ZIP for your computer and `SHA256SUMS.txt`. [Verify the download](docs/GettingStarted.md) and extract the entire ZIP.
+Open [GitHub Releases](https://github.com/oznetmaster/TouchpanelDirect/releases), choose **1.1.0-rc.1** when available and expand **Assets**. Download the ZIP for your computer and `SHA256SUMS.txt`. [Verify the download](docs/GettingStarted.md) and extract the entire ZIP.
 
 | Computer | ZIP filename ends in | Open |
 | --- | --- | --- |
@@ -54,19 +62,19 @@ Each ZIP includes the Touchpanel Direct installer, the Home driver, the handbook
 
 If you manage drivers through a NuGet feed, the [Crestron Home Driver Feed Installer for Windows](https://github.com/oznetmaster/Crestron-Home-Driver-Feed-Installer/releases/latest) can find, inspect and upload the same driver to a Home processor. Use version 1.1.0 or later for pre-release support.
 
-Once the [Touchpanel Direct driver package](https://www.nuget.org/packages/CrestronHomeDriver.NeilColvin.TouchpanelDirect/1.0.0-rc.1) is listed on NuGet.org, follow these steps.
+Once the [Touchpanel Direct driver package](https://www.nuget.org/packages/CrestronHomeDriver.NeilColvin.TouchpanelDirect/1.1.0-rc.1) is listed on NuGet.org, follow these steps.
 
 1. Open **NuGet feed** and select **Include prerelease**. This option starts off each time you open the program.
-2. Search for `CrestronHomeDriver.NeilColvin.TouchpanelDirect`. Select `1.0.0-rc.1` and check the **Manifest** and **README** tabs.
+2. Search for `CrestronHomeDriver.NeilColvin.TouchpanelDirect`. Select `1.1.0-rc.1` and check the **Manifest** and **README** tabs.
 3. Verify the target processor and upload the driver. Complete the installation or update in Configure Pro.
 
 The NuGet package contains the driver and links to the installer ZIPs. For room setup, panel assignments, project deployment, backup and restore, use the [Touchpanel Direct installer for Windows or Mac](#download-the-installer). If you already have the ZIP, you can skip the NuGet steps.
 
 ## Before you start
 
-> **Pre-release · Version 1.0.0-rc.1 · SDK 29 · Windows x64 and macOS.** Review the [tested Home versions and limits](docs/Compatibility.md) before planning a site.
+> **Pre-release · Version 1.1.0-rc.1 · SDK 29 · Windows x64 and macOS.** Review the [tested Home versions and limits](docs/Compatibility.md) before planning a site.
 
-**Before opening the installer** — Windows binaries are unsigned. Mac apps have local ad hoc signatures without Apple Developer ID or notarisation. See [download verification and first launch](docs/GettingStarted.md). The installer includes the unchanged 1.0.000.0000 Home driver.
+**Before opening the installer** — Windows binaries are unsigned. Mac apps have local ad hoc signatures without Apple Developer ID or notarisation. See [download verification and first launch](docs/GettingStarted.md). The installer includes the matching Home platform driver.
 
 **Check the panel first.** Crestron Home-only residential touchpanels (-R models, including TSW-1070R) cannot run a custom VT Pro-e project and are incompatible with Touchpanel Direct. Keep them on the native Home interface. For Direct, check the full model number and confirm that the panel supports User Project mode before ordering or reusing it.
 
@@ -122,4 +130,3 @@ Start with the [room-by-room migration guide](docs/SimplToHome.md) and [join wor
 - [License terms](LICENSE)
 
 Keep CIP and project HTTP on a trusted network. Keep backups, credentials, customer projects and site files private. The installer runs locally on Windows or macOS. After commissioning, the dealer can disconnect the Windows PC or Mac. The panels communicate with the processor directly during everyday use.
-

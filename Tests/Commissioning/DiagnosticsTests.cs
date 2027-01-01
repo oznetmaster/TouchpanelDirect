@@ -118,7 +118,7 @@ internal static class DiagnosticsTests
             Until(14);
             Check(logger.DebugMessages.Any(text => text.EndsWith(" connected")) == allow, "SDK debug gate");
             next.Close();
-            Check(SpinWait.SpinUntil(() => platform.PanelStatus.Contains("IP35/RF05 Waiting"), 3000), "Disconnected");
+            Check(SpinWait.SpinUntil(() => platform.PanelStatus.Contains("IP35/RF05 Waiting"), 3000), "Disconnected" + platform.PanelStatus);
         }
 
         logger.DebugMessages.Clear();

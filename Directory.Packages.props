@@ -11,5 +11,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="CrestronHomeDevTools" Version="[$(DevToolsVersion)]" />
+    <PackageVersion Include="SixLabors.ImageSharp" Version="2.1.13" />
   </ItemGroup>
 </Project>

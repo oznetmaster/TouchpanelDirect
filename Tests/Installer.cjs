@@ -12,7 +12,7 @@ async function test(){
     project:i===3?"TabletA":"",address:"192.0.2."+(22+i),profileJson:str(templates[type])}]
  }))};
  const initial=str(platform);
- home={rooms:[],drivers:[{id:1,model:"Touchpanel Direct",compatible:true,version:"1.0.000.0000",values:{},platform}]};
+ home={rooms:[],drivers:[{id:1,model:"Touchpanel Direct",compatible:true,version:"1.1.000.0151",values:{},platform}]};
  assert.deepEqual(catalogue({drivers:[{model:"Other",values:{}}]}),[]);
  entries=catalogue(home);assert.equal(entries.length,4);
  for(const e of entries){
@@ -42,6 +42,19 @@ async function test(){
   profile.Bindings.push(profile.Bindings[0]);assert(checkProfile().length>0)
  }
  console.log("PASS three starter layouts and duplicate join rejection");
+ // Isolate the scanner from the container reader with a synthetic Contents stream.
+ const previousReader=readProject;
+ try{
+   readProject=bytes=>({files:[{name:"Contents"}],read:()=>bytes});
+   const label="Indirect Graphics Path Serial Join",key="SerialGraphicsJoin";
+   const field=(j,n=j.length,k=key.length)=>label+String.fromCharCode(n)+j+String.fromCharCode(k)+key+"\x00";
+   const sample=field("2120")+field("65535")+field("0")+field("65536")+field("31",1)+field("77",2,2)+field("19").replace("SerialGraphicsJoin","SerialGraphiczJoin");
+   const found=scanVT(Buffer.from(sample,"latin1")).list;
+   assert.equal(found.size,2);
+   assert.equal(found.get("S2120"),label);
+   assert.equal(found.get("S65535"),label);
+   console.log("PASS indirect graphics serial joins and length/range rejection");
+ }finally{readProject=previousReader}
  for(const file of projectFiles){
    const scan=scanVT(fs.readFileSync(file));
    assert(scan.list.size>10);

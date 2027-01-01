@@ -3,15 +3,36 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
-using System.Threading;
+using System.Threading.Tasks;
 
 namespace TouchpanelDirect.Runtime {
     internal sealed class PanelConnection {
-        internal readonly PanelSpec Spec;
+        internal volatile PanelSpec Spec;
+        internal volatile PanelSpec[] Desired;
+        internal void Rebind(PanelSpec next)
+        {
+            ClearSelection();
+            LastView = null;
+            LastWarning = false;
+            Spec = next;
+        }
         internal PanelConnection Gateway;
         internal PanelSpec[] Members;
-        internal MediaView LastView;
-        internal bool LastWarning;
+        private MediaView LastView;
+        private bool LastWarning;
+
+        internal bool FeedbackChanged(MediaView next, bool warning)
+        {
+            // A provider can construct an equivalent snapshot on every update.
+            // Explicit panel refreshes are handled separately by the CIP session.
+            var previous = LastView;
+            if (previous != null && previous.Status == next.Status &&
+                previous.PageSlot == next.PageSlot && LastWarning == warning)
+                return false;
+            LastView = next;
+            LastWarning = warning;
+            return true;
+        }
 
         // Only the connection's CIP loop accesses this selection. Never change
         // another panel's page or pretend that Home selected a media source.
@@ -35,18 +56,16 @@ namespace TouchpanelDirect.Runtime {
         internal string Command(string action, MediaView home, int activeSlot, string power)
         {
             Display(home);
-            if (action == "Main" || action == "PowerOff" || action == "SelectSource")
-                ClearSelection();
-
-            if (action == "TogglePower")
+            if (action == "PowerOff" || action == "TogglePower")
             {
-                bool local = selection != null;
+                // While a real source is still on, retain the local page until
+                // Home confirms Off. Otherwise the old source flashes up first.
+                if (selection == null || power == "PowerOff") return "PowerOff";
                 ClearSelection();
-                if (local && power != "PowerOff")
-                    return "Main";
-
-                action = power;
+                return "Main";
             }
+            if (action == "Main" || action == "SelectSource")
+                ClearSelection();
 
             if (action.StartsWith("Route.", StringComparison.Ordinal))
             {
@@ -63,18 +82,41 @@ namespace TouchpanelDirect.Runtime {
 
             return Spec.Map.Route(action, selection?.PageSlot ?? activeSlot);
         }
+        internal readonly FeedbackSignal Feedback=new FeedbackSignal();
         internal readonly TcpClient Client;
         internal volatile string State="Signing on";
         internal PanelConnection(PanelSpec spec,TcpClient c){Spec=spec;Client=c;}
     }
+    // Level-triggered notification. Only the session owner consumes it,
+    // before reading the latest snapshots. Producers never touch the wire.
+    internal sealed class FeedbackSignal {
+        readonly object gate=new object();
+        TaskCompletionSource<bool> pending=NewSignal();
+        static TaskCompletionSource<bool> NewSignal() =>
+            new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal Task Pending { get { lock(gate)return pending.Task; } }
+        internal void Notify(){lock(gate)pending.TrySetResult(true);}
+        internal void Consume(){
+            lock(gate)if(pending.Task.IsCompleted)pending=NewSignal();
+        }
+    }
+
     // Accept independently of the individual sign-ons and panel read loops.
     // Never call into Home or log while holding the registry lock.
     internal sealed class PanelHub : IDisposable {
+        internal Func<DateTime> NoticeExpiry;
+        internal void Changed(){
+            lock(gate)foreach(var c in sessions.Values)c.Feedback.Notify();
+        }
+        internal void Changed(int id){
+            lock(gate)if(sessions.TryGetValue(id,out var c))c.Feedback.Notify();
+        }
         internal const int Port=49483;
         readonly object gate=new object();
         readonly Dictionary<int,PanelConnection> sessions=new Dictionary<int,PanelConnection>();
         readonly Dictionary<int,PanelConnection> pending=new Dictionary<int,PanelConnection>();
         internal Func<PanelSpec,int,bool> ControlUnavailable;
+        internal Func<PanelSpec,int,int> GridSource;
         readonly Action<string> note;
         readonly Func<PanelSpec,MediaView> view;
         readonly Func<OutputFrame> weather;
@@ -99,20 +141,43 @@ namespace TouchpanelDirect.Runtime {
             PanelConnection found;
             return table.TryGetValue(c.Spec.Id,out found)&&c==found;
         }
-        internal bool Current(PanelConnection c){lock(gate)return !stopped&&Same(sessions,c.Gateway ?? c);}
+        internal bool Current(PanelConnection c)
+        {
+            lock (gate)
+            {
+                var root = c.Gateway ?? c;
+                if (stopped || !Same(sessions, root)) return false;
+                if (c.Members != null) return true;
+                var desired = root.Desired;
+                return desired == null || Array.Exists(desired, c.Spec.Equivalent);
+            }
+        }
         void Prune(Dictionary<int,PanelConnection> table){
             foreach(var c in new List<PanelConnection>(table.Values)){
-                if (c.Members == null && Array.Exists(specs, p => c.Spec.Equivalent(p)))
+                var next = Array.FindAll(specs, p => p.Id == c.Spec.Id);
+                if (next.Length > 0 && c.Spec.SameTransport(next[0]))
+                {
+                    // Publish the complete latest set, even on a fast A -> B -> A rollback.
+                    // Only the socket worker changes live endpoints or writes CIP feedback.
+                    c.Desired = next;
+                    c.Feedback.Notify();
                     continue;
-                if (c.Members != null && Array.FindAll(specs, p => p.Id == c.Spec.Id).Length == c.Members.Length &&
-                    Array.TrueForAll(c.Members, old => Array.Exists(specs, p => old.Equivalent(p))))
-                    continue;
+                }
                 table.Remove(c.Spec.Id);c.Client.Close();restarts++;
             }
+        }
+        // Bind a newly requested Go port before publishing a new plan. A port
+        // conflict must not disturb any existing clients or their feedback.
+        internal void PrepareProjectHost(PanelSpec[] next)
+        {
+            lock (gate)
+                if (!stopped && host == null && Array.Exists(next, p => p.Go))
+                    host = new ProjectHost(next, note, bind, httpPort, identify);
         }
         internal void Configure(PanelSpec[] next){
             lock(gate){
                 if(stopped)return;
+                PrepareProjectHost(next);
                 specs=next;
                 Prune(sessions);Prune(pending);
                 if(!Array.Exists(specs,p=>p.Go)){
@@ -125,9 +190,8 @@ namespace TouchpanelDirect.Runtime {
                 if(listener==null){
                     var s=new TcpListener(bind,cipPort);
                     s.Start(16);listener=s;
-                    new Thread(delegate(){Accept(s);}){IsBackground=true}.Start();
+                    _ = AcceptAsync(s);
                 }
-                if(host==null&&Array.Exists(specs,p=>p.Go))host=new ProjectHost(specs,note,bind,httpPort,identify);
             }
         }
         internal string Summary(){
@@ -144,11 +208,11 @@ namespace TouchpanelDirect.Runtime {
                     " corrected "+repairs+" errors "+errors+" restarted "+restarts;
             }
         }
-        void Accept(TcpListener s){
+        async Task AcceptAsync(TcpListener s){
             while(true){
                 TcpClient client=null;
                 try{
-                    client=s.AcceptTcpClient();
+                    client=await s.AcceptTcpClientAsync().ConfigureAwait(false);
                     string ip=identify((IPEndPoint)client.Client.RemoteEndPoint);
                     PanelConnection c;
                     lock(gate){
@@ -161,19 +225,18 @@ namespace TouchpanelDirect.Runtime {
                         pending.Add(spec.Id, c);
                         connections++;
                     }
-                    try{new Thread(delegate(){Run(c);}){IsBackground=true}.Start();}
-                    catch{lock(gate)if(Same(pending,c))pending.Remove(c.Spec.Id);throw;}
+                    _ = RunAsync(c);
                 }catch(Exception){
                     if(client!=null)client.Close();
                     lock(gate)if(listener!=s)return;
-                    Thread.Sleep(150);
+                    await Task.Delay(150).ConfigureAwait(false);
                 }
             }
         }
-        void Run(PanelConnection c){
+        async Task RunAsync(PanelConnection c){
             var spec=c.Spec;var client=c.Client;
             try{
-                client.NoDelay=true;client.ReceiveTimeout=4500;client.SendTimeout=2500;
+                client.NoDelay=true;
                 using(var n=client.GetStream()){
                     CipSession cip;
                     Dictionary<int, PanelConnection> children = null;
@@ -198,14 +261,23 @@ namespace TouchpanelDirect.Runtime {
                         cip.Mapped = (rf, id, down, action) =>
                         {
                             PanelConnection handset;
-                            if (Current(c) && children.TryGetValue(rf, out handset))
+                            if (children.TryGetValue(rf, out handset) && Current(handset))
                                 return mapped(handset, id, down, action);
 
                             return "superseded";
                         };
                     }
+                    cip.GridSelected = (rf, grid) =>
+                    {
+                        var target = children == null ? c : children[rf];
+                        if (!Current(target) || target.Display(view(target.Spec)).PageSlot != grid.Slot)
+                            return false;
+
+                        var source = Array.Find(target.Spec.Map.Sources, item => item.Slot == grid.Slot);
+                        return source != null && (source.ControlOnly || GridSource?.Invoke(target.Spec, grid.Slot) == grid.SourceId);
+                    };
                     cip.Capture = panel => Capture?.Invoke(panel);
-                    cip.Connect();
+                    await cip.ConnectAsync().ConfigureAwait(false);
                     lock(gate){
                         if(stopped||!Same(pending,c))return;
                         pending.Remove(spec.Id);
@@ -214,39 +286,73 @@ namespace TouchpanelDirect.Runtime {
                         sessions[spec.Id]=c;signons++;c.State=children == null ? "Starting" : "Ready";
                     }
                     note(spec.Prefix+" connected");
-                    DateTime last=DateTime.UtcNow;string status=null;bool wasUnavailable=false;
-                    while(Current(c)){
-                        cip.SetFrame(weather());
-                        if(client.Client.Poll(65000,SelectMode.SelectRead)){
-                            cip.Read();last=DateTime.UtcNow;
-                            if(c.State=="Starting"&&cip.Ready){
-                                lock(gate){if(cip.Corrected)repairs++;c.State="Ready";}
-                                note(spec.Prefix+" ready");
-                            }
-                        }
-                        if((DateTime.UtcNow-last).TotalSeconds>100)throw new IOException("Panel silent");
-                        if (children != null)
-                        {
-                            foreach (var handset in children.Values)
+                    DateTime last=DateTime.UtcNow;
+                    PanelSpec[] applied = null;
+                    c.Feedback.Notify(); // Initial state, including changes during sign-on.
+                    try{
+                        while(true){
+                            var deadline=last.AddSeconds(100);
+                            if(cip.NextFeedback<deadline)deadline=cip.NextFeedback;
+                            bool readable = await cip.WaitForInputAsync(c.Feedback,deadline).ConfigureAwait(false);
+                            cip.BeginFeedback();
+                            if(NoticeExpiry!=null)cip.Schedule(NoticeExpiry());
+                            var nextProfiles = c.Desired;
+                            if (nextProfiles != applied)
                             {
-                                var next = handset.Display(view(handset.Spec));
-                                bool warning = next.PageSlot > 0 && ControlUnavailable != null &&
-                                    ControlUnavailable(handset.Spec, next.PageSlot.Value);
-                                cip.UpdateRemote(handset.Spec.Rf, next,
-                                    next != handset.LastView || warning != handset.LastWarning);
-                                handset.LastView = next;
-                                handset.LastWarning = warning;
+                                if (children == null)
+                                {
+                                    if (!spec.Equivalent(nextProfiles[0]))
+                                    {
+                                        cip.Rebind(nextProfiles);
+                                        spec = nextProfiles[0];
+                                        c.Rebind(spec);
+                                    }
+                                }
+                                else
+                                {
+                                    cip.Rebind(nextProfiles);
+                                    foreach (var old in c.Members)
+                                        if (!Array.Exists(nextProfiles, p => p.Rf == old.Rf))
+                                            children.Remove(old.Rf);
+                                    foreach (var member in nextProfiles)
+                                        if (!children.TryGetValue(member.Rf, out var child) || !child.Spec.Equivalent(member))
+                                            children[member.Rf] = new PanelConnection(member, client) { Gateway = c };
+                                    c.Members = nextProfiles;
+                                    c.Spec = nextProfiles[0];
+                                }
+                                applied = nextProfiles;
                             }
-                            continue;
+                            lock (gate) if (stopped || !Same(sessions, c)) return;
+                            cip.SetFrame(weather());
+                            if(readable){
+                                await cip.ReadAsync().ConfigureAwait(false);last=DateTime.UtcNow;
+                                if(c.State=="Starting"&&cip.Ready){
+                                    lock(gate){if(cip.Corrected)repairs++;c.State="Ready";}
+                                    note(spec.Prefix+" ready");
+                                }
+                            }
+                            if(DateTime.UtcNow>=last.AddSeconds(100))throw new IOException("Panel silent");
+                            if (children != null)
+                            {
+                                foreach (var handset in children.Values)
+                                {
+                                    var next = handset.Display(view(handset.Spec));
+                                    bool warning = next.PageSlot > 0 && ControlUnavailable != null &&
+                                        ControlUnavailable(handset.Spec, next.PageSlot.Value);
+                                    cip.UpdateRemote(handset.Spec.Rf, next,
+                                        handset.FeedbackChanged(next,warning));
+                                }
+                                await cip.FlushAsync().ConfigureAwait(false);
+                                continue;
+                            }
+                            if(!cip.RootReady)continue;
+                            var v = c.Display(view(spec));
+                            bool unavailable=v.PageSlot>0&&ControlUnavailable!=null&&ControlUnavailable(spec,v.PageSlot.Value);
+                            cip.ControlUnavailable=unavailable;
+                            cip.Update(v.Status,v.PageSlot>0,false,c.FeedbackChanged(v,unavailable),v.PageSlot);
+                            await cip.FlushAsync().ConfigureAwait(false);
                         }
-                        if(!cip.RootReady)continue;
-                        var v = c.Display(view(spec));
-                        bool unavailable=v.PageSlot>0&&ControlUnavailable!=null&&ControlUnavailable(spec,v.PageSlot.Value);
-                        cip.ControlUnavailable=unavailable;
-                        cip.Update(v.Status,v.PageSlot>0,false,status!=v.Status||unavailable!=wasUnavailable,v.PageSlot);
-                        wasUnavailable=unavailable;
-                        status=v.Status;
-                    }
+                    }finally{await cip.FinishAsync().ConfigureAwait(false);}
                 }
             }catch(Exception ex){
                 lock(gate){

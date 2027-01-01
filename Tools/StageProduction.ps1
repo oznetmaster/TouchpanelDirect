@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 if(!(Test-Path Installer/Setup.html)){throw 'Wrong source directory'}
-$hash='6A44A58297C43352D93319F1DF20B7727744D50F8EE27998E637B14A7D9027B2'
+$hash='1F4889BF7E3557B731DF2F7A559B0FD330779DDF36F0777437ABD5CB28781C68'
 $pkg='Platform/bin/verified/TouchpanelDirect.pkg'
 if((Get-FileHash $pkg).Hash -ne $hash){throw 'Driver digest changed'}
 $zip=[IO.Compression.ZipFile]::OpenRead((Resolve-Path $pkg))
@@ -19,7 +19,7 @@ try{
  if(!$report.packagedNoticesVerified -or $report.packageSha256 -ne $hash){throw 'Package verification record mismatch'}
  $reader=[IO.StreamReader]::new($zip.GetEntry('TouchpanelDirect.dat').Open())
  try{$info=$reader.ReadToEnd()|ConvertFrom-Json}finally{$reader.Dispose()}
- if($info.sdkVersion -ne '29.0000.0000' -or $info.driverVersion -ne '1.0.000.0000' -or
+ if($info.sdkVersion -ne '29.0000.0000' -or $info.driverVersion -ne '1.1.000.0151' -or
     $info.driverId -ne '3378d368-ccd0-46df-b198-6b3ac9379d9a' -or $info.deviceType -ne 'Platform' -or
     $info.manufacturer -ne 'Neil Colvin'){throw 'Unexpected platform identity or SDK'}
  foreach($entry in 'TouchpanelDirect.dll','LICENSE','THIRD-PARTY-NOTICES.txt'){
@@ -36,7 +36,7 @@ $null=New-Item -ItemType Directory -Path "$root/docs/examples","$root/Notices"
 # Build from canonical source without private field assemblies.
 dotnet publish Installer/TouchpanelDirect.csproj -c Release -o "$stage/publish" --source "$env:USERPROFILE/.nuget/packages" -p:NuGetAudit=false -p:DebugType=None -p:DebugSymbols=false -p:IsTransformWebConfigDisabled=true
 if($LASTEXITCODE){throw 'Installer publish failed'}
-if([Reflection.AssemblyName]::GetAssemblyName("$stage/publish/TouchpanelDirect.dll").Version.ToString() -ne '1.0.0.0'){throw 'Unexpected installer version'}
+if([Reflection.AssemblyName]::GetAssemblyName("$stage/publish/TouchpanelDirect.dll").Version.ToString() -ne '1.1.0.0'){throw 'Unexpected installer version'}
 $files='BouncyCastle.Cryptography.dll','CrestronHomeDevTools.dll','MailKit.dll','MimeKit.dll','Renci.SshNet.dll','Setup.html','System.Security.Cryptography.ProtectedData.dll','TouchpanelDirect.deps.json','TouchpanelDirect.dll','TouchpanelDirect.exe','TouchpanelDirect.pkg','TouchpanelDirect.runtimeconfig.json','TouchpanelDirect.staticwebassets.endpoints.json'
 if(Compare-Object $files (Get-ChildItem "$stage/publish" -File -Recurse -Name)){throw 'Review changed runtime contents'}
 if($PSCmdlet.ParameterSetName -eq 'Signed'){
@@ -44,7 +44,7 @@ if($PSCmdlet.ParameterSetName -eq 'Signed'){
 }else{Write-Warning 'Unsigned Windows pre-release for local testing.'}
 foreach($f in $files){Copy-Item -LiteralPath "$stage/publish/$f" -Destination $app}
 Copy-Item -LiteralPath 'LICENSE','README.md','CHANGELOG.md' -Destination $root
-Copy-Item -LiteralPath 'docs/ReleaseNotes.md','docs/Compatibility.md','docs/FirstRoom.md','docs/Installer.md','docs/PlatformTransition.md','docs/SimplToHome.md' -Destination "$root/docs"
+Copy-Item -LiteralPath 'docs/ReleaseNotes.md','docs/Compatibility.md','docs/FirstRoom.md','docs/Installer.md','docs/PlatformTransition.md','docs/LiveGrids.md','docs/SimplToHome.md' -Destination "$root/docs"
 Copy-Item -LiteralPath 'docs/examples/Entrance.json','docs/examples/SimplMapping.csv' -Destination "$root/docs/examples/"
 Copy-Item Tools/StartKit.cmd "$root/Start Touchpanel Direct.cmd"
 $ui=[IO.File]::ReadAllText("$app/Setup.html")
@@ -54,7 +54,7 @@ if($toc.Count -ne 15){throw 'Help topics missing'}
 $guide=@"
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Touchpanel Direct · Installer handbook</title>
 <style>body{font:17px/1.6 "Segoe UI",sans-serif;color:#173044;margin:auto;max-width:840px;padding:5vw;overflow-wrap:anywhere}a{color:#006a65}header{border-top:6px solid #006a65}h1,h2{line-height:1.2;break-after:avoid}li{margin:.5em 0}h2{margin-top:2.2em;border-top:1px solid #bfd4da;padding-top:.8em}pre{white-space:pre-wrap;background:#edf4f5;padding:1em}nav ol{columns:2}nav li{break-inside:avoid;margin:0}section{scroll-margin-top:1em}@media(max-width:620px){nav ol{columns:1}}@media print{body{font-size:11pt;padding:0}li,pre{break-inside:avoid}section{break-inside:avoid}}</style></head>
-<body><header><p>NEIL COLVIN · VERSION 1.0.0-rc.1 · SDK 29 · PRE-RELEASE</p><h1>Touchpanel Direct</h1><p>Installer handbook · Windows and macOS</p></header>
+<body><header><p>NEIL COLVIN · VERSION 1.1.0-rc.1 · SDK 29 · PRE-RELEASE</p><h1>Touchpanel Direct</h1><p>Installer handbook · Windows and macOS</p></header>
 <nav><ol>$($toc -join '')</ol></nav>$body</body></html>
 "@
 [IO.File]::WriteAllText("$root/docs/Handbook.html",$guide)
@@ -89,7 +89,7 @@ $manifest=Get-ChildItem $root -File -Recurse|Sort-Object FullName|ForEach-Object
   (Get-FileHash $_.FullName).Hash+'  '+$relative
 }
 $manifest|Set-Content "$root/SHA256SUMS.txt" -Encoding ascii
-$kit="$stage/TouchpanelDirect-1.0.0-rc.1-win-x64-unsigned.zip"
+$kit="$stage/TouchpanelDirect-1.1.0-rc.1-win-x64-unsigned.zip"
 [IO.Compression.ZipFile]::CreateFromDirectory($root,$kit,[IO.Compression.CompressionLevel]::Optimal,$true)
 [IO.Compression.ZipFile]::ExtractToDirectory($kit,"$stage/extracted")
 $test="$stage/extracted/Touchpanel Direct"

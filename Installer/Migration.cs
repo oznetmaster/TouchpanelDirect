@@ -33,7 +33,7 @@ internal static partial class LiveCommissioning
         entity.TryGetProperty("LocationId", out var room) && room.TryGetInt32(out int actual) && actual == location;
 
     internal static bool SupportsBackup(string? version) =>
-        version is RC.Version or "0.1.000.0017" or "0.1.000.0020" or "0.1.000.0027";
+        version is RC.Version or "0.1.000.0017" or "0.1.000.0020" or "0.1.000.0027" or "1.0.000.0000";
 
     internal static void CheckMigration(MigrationFile file, string host, string pin,
         Dictionary<int,string?> rooms, DeviceInfo[] devices)

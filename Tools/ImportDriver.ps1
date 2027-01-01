@@ -6,7 +6,7 @@ $source=(Resolve-Path -LiteralPath $Package).Path
 $platform=Join-Path $PSScriptRoot '../Platform'
 $record=Join-Path $platform 'ReleaseVerification.json'
 $report=Get-Content $record -Raw|ConvertFrom-Json
-$expected='6A44A58297C43352D93319F1DF20B7727744D50F8EE27998E637B14A7D9027B2'
+$expected='1F4889BF7E3557B731DF2F7A559B0FD330779DDF36F0777437ABD5CB28781C68'
 if(!$report.packagedNoticesVerified -or $report.packageSha256 -ne $expected -or (Get-FileHash -LiteralPath $source).Hash -ne $expected){
     throw 'This installer requires the verified SDK 29 TouchpanelDirect.pkg from the same release.'
 }

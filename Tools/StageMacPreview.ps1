@@ -27,9 +27,9 @@ $info=@"
 <key>CFBundleExecutable</key><string>TouchpanelDirect</string>
 <key>CFBundleIdentifier</key><string>com.oznetmaster.touchpaneldirect.preview</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleGetInfoString</key><string>Touchpanel Direct 1.0.0-rc.1</string>
-<key>CFBundleShortVersionString</key><string>1.0.0</string>
-<key>CFBundleVersion</key><string>1.0.0</string>
+<key>CFBundleGetInfoString</key><string>Touchpanel Direct 1.1.0-rc.1</string>
+<key>CFBundleShortVersionString</key><string>1.1.0</string>
+<key>CFBundleVersion</key><string>1.1.0</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
 "@
@@ -84,7 +84,7 @@ foreach($rid in 'osx-arm64','osx-x64'){
  if([BitConverter]::ToUInt32($bytes,0) -ne 4277009103 -or [BitConverter]::ToUInt32($bytes,4) -ne 16777216+$arch){throw 'Wrong Mach-O architecture'}
  $runtime=(Get-Content "$out/TouchpanelDirect.runtimeconfig.json" -Raw|ConvertFrom-Json).runtimeOptions.includedFrameworks.name
  if('Microsoft.NETCore.App' -notin $runtime -or 'Microsoft.AspNetCore.App' -notin $runtime){throw 'Runtime missing'}
- $archive="$dir/TouchpanelDirect-1.0.0-$rid$suffix.tar.gz"
+ $archive="$dir/TouchpanelDirect-1.1.0-$rid$suffix.tar.gz"
  $file=[IO.File]::Create($archive)
  $gzip=[IO.Compression.GZipStream]::new($file,[IO.Compression.CompressionLevel]::Fastest)
  $writer=[System.Formats.Tar.TarWriter]::new($gzip)

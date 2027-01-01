@@ -17,7 +17,7 @@ internal sealed record PlatformResult(string Run,int Location,int Parent,int Chi
 // one child under a single lease, recording every irreversible boundary before proceeding.
 internal static class PlatformInstall
 {
-    internal const string Hash="6A44A58297C43352D93319F1DF20B7727744D50F8EE27998E637B14A7D9027B2";
+    internal const string Hash="1F4889BF7E3557B731DF2F7A559B0FD330779DDF36F0777437ABD5CB28781C68";
     internal const string Manufacturer="Neil Colvin";
     internal const string GuidText="3378d368-ccd0-46df-b198-6b3ac9379d9a";
     internal static bool Build(string? s)=>Version.TryParse(s,out var v)&&v==Version.Parse(RC.Version);

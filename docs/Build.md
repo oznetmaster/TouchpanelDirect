@@ -1,4 +1,4 @@
-# Building Touchpanel Direct 1.0.0-rc.1
+# Building Touchpanel Direct 1.1.0-rc.1
 
 Mac packaging uses the Xcode command line tools and /usr/bin/python3. Before signing, the script assigns each architecture a build UUID derived from the host, installer, setup page and driver. This avoids sharing the stock .NET host UUID across unrelated apps. The packaged app needs no Python installation.
 
@@ -10,7 +10,7 @@ The product consists of the SDK 29 platform and room driver plus the local brows
 
 Use a clean release checkout and PowerShell 7.4 or later with the .NET 10 SDK. Assemble the three verified release ZIPs and the original TouchpanelDirect.pkg in one new directory. Run `./Tools/StageDriverNuGet.ps1 -Directory $distribution`. The script checks the driver and installer page in each kit, creates a CrestronHomeDriver package and validates its contents. It never publishes.
 
-The ID is `CrestronHomeDriver.NeilColvin.TouchpanelDirect` and the pre-release version is `1.0.0-rc.1`. The NuGet README links to the installer assets on the matching GitHub release. The release owner must use tag `v1.0.0-rc.1`, retain all three ZIP names, and include the standalone driver and combined `SHA256SUMS.txt`. Check the public links before pushing to NuGet with the approved publishing identity. Verify the downloaded package with **Include prerelease** in Driver Feed Installer.
+The ID is `CrestronHomeDriver.NeilColvin.TouchpanelDirect` and the pre-release version is `1.1.0-rc.1`. The NuGet README links to the installer assets on the matching GitHub release. The release owner must use tag `v1.1.0-rc.1`, retain all three ZIP names, and include the standalone driver and combined `SHA256SUMS.txt`. Check the public links before pushing to NuGet with the approved publishing identity. Verify the downloaded package with **Include prerelease** in Driver Feed Installer.
 
 ## Reproduce the installer with the exact driver
 
@@ -45,7 +45,7 @@ With release authorisation, use bash Tools/SignMac.sh --release INPUT SHA256 CER
 
 ## Build the driver from source
 
-The original Windows build uses the .NET Framework 4.7.2 reference assemblies, Python 3, PowerShell, the SDK 29.0.10 DevKit and ProgramInterface NuGet packages in the user cache, and dotnet-ilrepack 2.0.48 installed with dotnet tool install dotnet-ilrepack --version 2.0.48 --tool-path Tools/merge16. The build script fetches and verifies ManifestUtil 29.0.10. Use sibling checkouts of CrestronHomeDevTools (tag v1.37.0), SimpleWeather (build its net472 Release target first) and BuildAutomation (PublicDriverPackaging guard). See Platform/dependency-notices.json for the exact assembly hashes. Build in a separate clean tree with ./Platform/Build.ps1.
+The original Windows build uses the .NET Framework 4.7.2 reference assemblies, Python 3, PowerShell, the SDK 29.0.10 DevKit and ProgramInterface NuGet packages in the user cache, and dotnet-ilrepack 2.0.48 installed with dotnet tool install dotnet-ilrepack --version 2.0.48 --tool-path Tools/merge16. The build script fetches and verifies ManifestUtil 29.0.10. Artwork processing uses SixLabors.ImageSharp 2.1.13 and System.Text.Encoding.CodePages 5.0.0. The build uses the local package cache when available and checks any downloaded archives against their pinned hashes. Include both licence files with the dependency notices. Use sibling checkouts of CrestronHomeDevTools (tag v1.37.0), SimpleWeather (build its net472 Release target first) and BuildAutomation (PublicDriverPackaging guard). See Platform/dependency-notices.json for the exact assembly hashes. Build in a separate clean tree with ./Platform/Build.ps1.
 
 A fresh merge can have different assembly identifiers and container timestamps. Never substitute it for the approved package. For a new release review the new binary, notices, package verification and hardware results before changing the recorded hashes and version checks.
 

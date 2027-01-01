@@ -2,8 +2,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <Version>1.0.0-rc.1</Version>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.1.0-rc.1</Version>
+    <FileVersion>1.1.0.0</FileVersion>
     <Company>Neil Colvin</Company>
     <Product>Touchpanel Direct Installer</Product>
     <Copyright>Copyright (c) 2026 Neil Colvin</Copyright>

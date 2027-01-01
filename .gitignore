@@ -15,6 +15,7 @@
 !/docs/
 /docs/*
 !/docs/GettingStarted.md
+!/docs/LiveGrids.md
 !/docs/Build.md
 !/docs/ReleaseNotes.md
 !/docs/Compatibility.md

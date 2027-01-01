@@ -10,5 +10,7 @@
     <Compile Include="../../Platform/Runtime/*.cs" Exclude="../../Platform/Runtime/WeatherFeed.cs" />
     <Compile Include="../../Media36/NowPlaying.cs" />
     <Compile Include="../../Platform/MediaCoordinator.cs" />
+    <Compile Include="../../Platform/RokuArtwork.cs" />
+    <PackageReference Include="SixLabors.ImageSharp" />
   </ItemGroup>
 </Project>

@@ -1,8 +1,20 @@
 # Changelog
 
-## 1.0.0-rc.1 (unreleased)
+## 1.1.0-rc.1 (unreleased)
 
-**Why a pre-release?** We are waiting only for production signing of the Windows and Mac installers. We plan to ship the same driver and installer in 1.0.0, with Windows code signing and Apple Developer ID signing and notarisation. Signing changes the download checksums.
+The SDK 29 platform driver reports version **1.1.000.0151**.
+
+- Switched panel feedback to event-driven updates and asynchronous CIP and image transfers. Each connection preserves write order.
+- Reused prepared images across panels and accelerated Roku artwork resizing. Compatible Apple JPEGs can be served directly.
+- Added shared Apple TV and Roku grids with optional preconfigured VT Pro-e subpages. The processor can serve artwork locally. A missing picture leaves the app name usable.
+- When the app list changes, the driver clears displaced graphics and their old actions. It uses the current list when you reopen a grid or a panel requests its joins.
+- Improved source following after quiet periods and reconnects. Repeated equivalent room snapshots no longer trigger duplicate status feedback.
+- The installer accepts commissioning receipts and migration backups from 1.0.0-rc.1 (driver 1.0.000.0000). Existing site and device identity checks still apply.
+- The project scanner reads indirect graphic path serial joins. Review the [grid setup](docs/LiveGrids.md) before changing the panel profile.
+
+## 1.0.0-rc.1
+
+**Why a pre-release?** The installers still await production signing. Check the download and first-launch instructions for your platform.
 
 First public pre-release of the Touchpanel Direct platform driver and installer. The Home driver reports version **1.0.000.0000** and targets SDK 29. See the [release notes](docs/ReleaseNotes.md) for downloads, prerequisites and signing status.
 

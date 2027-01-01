@@ -40,6 +40,20 @@ namespace TouchpanelDirect
             catch (ObjectDisposedException) { }
             catch (SocketException) { Dispose(); }
         }
+        internal Action Changed;
+        internal DateTime NextExpiry(){
+            var next=DateTime.MaxValue;
+            lock(down){
+                foreach(var d in down.Values)if(d<next)next=d;
+                if(next<=DateTime.UtcNow){
+                    var now=DateTime.UtcNow;
+                    foreach(var id in new List<int>(down.Keys))if(down[id]<=now)down.Remove(id);
+                    next=DateTime.MaxValue;
+                    foreach(var d in down.Values)if(d<next)next=d;
+                }
+            }
+            return next;
+        }
         internal void Apply(string message,DateTime now)
         {
             var fields=message.Split(' ');
@@ -56,6 +70,7 @@ namespace TouchpanelDirect
                     if (down.Count<256 || down.ContainsKey(id)) down[id]=now.AddSeconds(75);
                 }
             }
+            if(fields[2]=="0" || fields[2]=="1")Changed?.Invoke();
         }
         internal bool Offline(int id,DateTime now)
         {

@@ -7,14 +7,14 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $dir = (Resolve-Path -LiteralPath $Directory).Path
 $id = 'CrestronHomeDriver.NeilColvin.TouchpanelDirect'
-$version = '1.0.0-rc.1'
+$version = '1.1.0-rc.1'
 $repo = 'https://github.com/oznetmaster/TouchpanelDirect'
 $release = "$repo/releases/download/v$version"
 $commit = git -C $root rev-parse HEAD
 if ($LASTEXITCODE -or $commit -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a Git checkout.' }
 if (git -C $root status --porcelain) { throw 'Use a clean release checkout.' }
 $pkg = 'TouchpanelDirect.pkg'
-$hash = '6a44a58297c43352d93319f1df20b7727744d50f8ee27998e637b14a7d9027b2'
+$hash = '1f4889bf7e3557b731df2f7a559b0fd330779ddf36f0777437abd5cb28781c68'
 if ((Get-FileHash "$dir/$pkg").Hash -ne $hash) { throw 'Driver differs from the verified SDK 29 release.' }
 $kits = [ordered]@{
     'Windows x64' = "TouchpanelDirect-$version-win-x64-unsigned.zip"
@@ -34,7 +34,7 @@ $links = foreach ($item in $kits.GetEnumerator()) {
         $runtime = if ($item.Key -like 'Mac*') { 'Touchpanel Direct.app/Contents/Resources/runtime' } else { 'Installer' }
         if ((Get-EntryDigest $zip "$base/$runtime/$pkg") -ne $hash) { throw 'Different driver in kit.' }
         if ((Get-EntryDigest $zip "$base/$runtime/Setup.html") -ne (Get-FileHash "$root/Installer/Setup.html").Hash) { throw 'Different installer page in kit.' }
-        foreach ($doc in 'README.md','CHANGELOG.md','docs/ReleaseNotes.md','docs/GettingStarted.md') {
+        foreach ($doc in 'README.md','CHANGELOG.md','docs/ReleaseNotes.md','docs/GettingStarted.md','docs/LiveGrids.md','docs/PlatformTransition.md','docs/Installer.md') {
             if ((Get-EntryDigest $zip "$base/$doc") -ne (Get-FileHash "$root/$doc").Hash) { throw "Different $doc in kit." }
         }
     } finally { $zip.Dispose() }
@@ -76,7 +76,7 @@ $manifest | ConvertTo-Json | Set-Content "$stage/crestron-driver-package.json" -
 
 Design a new VT Pro-e interface or migrate a familiar panel from SIMPL to Home. Both can share the same room programming. Our sample systems combine an existing project with new layouts, including Crestron Go on iPad.
 
-This pre-release contains the final TouchpanelDirect.pkg platform driver for SDK 29. Use **Include prerelease** in a compatible Driver Feed Installer to find it. Installing the driver alone does not install the commissioning application.
+This release candidate supports [live Apple TV and Roku grids]($repo/blob/v$version/docs/LiveGrids.md) with matching player drivers. The package contains the TouchpanelDirect.pkg platform driver for SDK 29. Use **Include prerelease** in a compatible Driver Feed Installer to find it. Installing the driver alone does not install the commissioning application.
 
 ## Get the installer
 

@@ -15,7 +15,7 @@ internal static partial class LiveCommissioning
     sealed record Source(int Slot,int Bank,Alias[]? Controls);
     sealed record Button(string? Press,string? Release);
     sealed record Player(int Slot, string[]? IconIds);
-    sealed record Grid(int Slot, int FirstEvent, string[] Icons);
+    sealed record Grid(int Slot, int FirstEvent, string[] Icons, string? Player = null);
     sealed record Profile(Source[]? Sources, Button[] Bindings, Grid[]? Grids = null,
         Player? Playback = null, Player[]? Players = null);
 
@@ -26,6 +26,9 @@ internal static partial class LiveCommissioning
     {
         foreach (var grid in profile.Grids ?? [])
         {
+            if (grid.Player != null)
+                continue;
+
             var player = profile.Playback?.Slot == grid.Slot ? profile.Playback :
                 profile.Players?.FirstOrDefault(p => p.Slot == grid.Slot);
             var ids = player?.IconIds;

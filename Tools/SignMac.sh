@@ -16,8 +16,8 @@ archive=$2
 [[ -f "$archive" && "$3" =~ ^[a-fA-F0-9]{64}$ ]] || exit 2
 test "$(shasum -a 256 "$archive" | cut -d ' ' -f1)" = "$(echo "$3" | tr A-F a-f)"
 case "$(basename "$archive")" in
- TouchpanelDirect-1.0.0-osx-arm64-unsigned.tar.gz) arch=arm64; rid=osx-arm64 ;;
- TouchpanelDirect-1.0.0-osx-x64-unsigned.tar.gz) arch=x86_64; rid=osx-x64 ;;
+ TouchpanelDirect-1.1.0-osx-arm64-unsigned.tar.gz) arch=arm64; rid=osx-arm64 ;;
+ TouchpanelDirect-1.1.0-osx-x64-unsigned.tar.gz) arch=x86_64; rid=osx-x64 ;;
  *) exit 2 ;;
 esac
 scratch=$(mktemp -d "$PWD/td-$rid.XXXXXXXX")
@@ -30,12 +30,12 @@ exe="$app/Contents/MacOS/TouchpanelDirect"
 plutil -insert NSLocalNetworkUsageDescription -string 'Touchpanel Direct connects to the Crestron Home processor and panels you select to read their status and apply changes you confirm.' "$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"
 test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = com.oznetmaster.touchpaneldirect
-test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = 1.0.0
+test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = 1.1.0
 test "$(lipo -archs "$exe")" = "$arch"
 test -f "$kit/docs/Handbook.html"
 test -f "$kit/Notices/DevTools-LICENSE.txt"
 cmp "$kit/TouchpanelDirect.pkg" "$app/Contents/MacOS/TouchpanelDirect.pkg"
-test "$(shasum -a 256 "$kit/TouchpanelDirect.pkg" | cut -d ' ' -f1)" = 6a44a58297c43352d93319f1df20b7727744d50f8ee27998e637b14a7d9027b2
+test "$(shasum -a 256 "$kit/TouchpanelDirect.pkg" | cut -d ' ' -f1)" = 1f4889bf7e3557b731df2f7a559b0fd330779ddf36f0777437abd5cb28781c68
 # Every .NET host of this runtime version inherits the SDK executable's Mach-O UUID.
 # Derive a per-build ID before signing. Accept only a single thin 64-bit Mach-O host.
 /usr/bin/python3 - "$exe" "$rid" <<'PY'
@@ -116,11 +116,11 @@ fi
   cd "$kit"
   find . -type f ! -name SHA256SUMS.txt | LC_ALL=C sort | while read -r f; do shasum -a 256 "$f"; done > SHA256SUMS.txt
 )
-out="$scratch/TouchpanelDirect-1.0.0-$rid$suffix.zip"
+out="$scratch/TouchpanelDirect-1.1.0-$rid$suffix.zip"
 if [[ "$mode" = prerelease ]]; then
-  grep -Fq '1.0.0-rc.1' "$kit/docs/GettingStarted.md"
-  grep -Fq '1.0.0-rc.1' "$app/Contents/Resources/runtime/Setup.html"
-  out="$scratch/TouchpanelDirect-1.0.0-rc.1-$rid-adhoc.zip"
+  grep -Fq '1.1.0-rc.1' "$kit/docs/GettingStarted.md"
+  grep -Fq '1.1.0-rc.1' "$app/Contents/Resources/runtime/Setup.html"
+  out="$scratch/TouchpanelDirect-1.1.0-rc.1-$rid-adhoc.zip"
 fi
 ditto -c -k --keepParent "$kit" "$out"
 ditto -x -k "$out" "$scratch/check"

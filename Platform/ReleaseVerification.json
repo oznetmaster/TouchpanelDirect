@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "inventorySha256": "88408afdf64e961ee7e89c010d9baec637ed8ad4be6bde500c01499cbe060b02",
-  "noticesSha256": "96f013322d5b2f4f31b4eff7d59ca62432c47de7f877fabd0962e64b8bdf38ea",
+  "inventorySha256": "37c07c1e196714283eaf4fda618b7321f959fe08211e0a48ebf40e5c66379a0c",
+  "noticesSha256": "16db6d79b67a414c37c40116ed8b69d81faae66f9940bfdaf0b37b81455106bd",
   "fileName": "THIRD-PARTY-NOTICES.txt",
   "mergedDependencies": {
     "hafner.compatibility.callerinformationattributes.g2.dll": "aa8a463f94c4a72539d8b263ab2a234bcd4e53bf45ef965553ca85601023eb60",
@@ -24,8 +24,10 @@
     "system.runtime.compilerservices.unsafe.dll": "08cbd7278b66f1e68425a82d4b97181a4130d93e3dd91831407aba7212ccdacf",
     "system.text.encodings.web.dll": "2ca6caee74e5e7c3714ed8284970813befaba446fc82e17d9d07397eed8d93d7",
     "system.text.json.dll": "8bc0e77a67553d9b16eee8981365f1b13d9de714a540cef1051daf0d1a392eba",
-    "system.threading.tasks.extensions.dll": "af4e13ef418fd89b432de20cd1dfb7fa10a7179c8dd049c9856316e50c5949ca"
+    "system.threading.tasks.extensions.dll": "af4e13ef418fd89b432de20cd1dfb7fa10a7179c8dd049c9856316e50c5949ca",
+    "sixlabors.imagesharp.dll": "4c4e10e4ec27de7bff5b3f4da3cb95f616db6d6eb6570267e004cd0650ee1c8e",
+    "system.text.encoding.codepages.dll": "93da6a111239a3804da2efd6a6faa92bf5cbfe3b2b079ad3c04be643179f4088"
   },
-  "packageSha256": "6a44a58297c43352d93319f1df20b7727744d50f8ee27998e637b14a7d9027b2",
+  "packageSha256": "1f4889bf7e3557b731df2f7a559b0fd330779ddf36f0777437abd5cb28781c68",
   "packagedNoticesVerified": true
 }

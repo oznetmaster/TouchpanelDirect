@@ -16,7 +16,7 @@ internal static class RoomCommissioning
 {
     internal const string ParentModel = "Touchpanel Direct";
     internal const string ChildModel = "Touchpanel Direct Room";
-    internal const string Version = "1.0.000.0000";
+    internal const string Version = "1.1.000.0151";
 
     // 4.012 supplies only the standard list. Keep the stronger model check whenever
     // Home advertises it. Commissioning also verifies the installed model and room.
@@ -152,7 +152,7 @@ internal static class RoomCommissioning
     // Keep the original release-specific journals immutable. For a known in-place
     // upgrade, verify the original creation evidence and require both live versions.
     static bool CompatibleRequest(ManagedDeviceRequest saved,ManagedDeviceRequest expected) =>
-        saved==expected || ((saved.ParentVersion is "0.1.000.0002" or "0.1.000.0003" or "0.1.000.0004" or "0.1.000.0005" or "0.1.000.0006" or "0.1.000.0007" or "0.1.000.0008" or "0.1.000.0009" or "0.1.000.0010" or "0.1.000.0011" or "0.1.000.0012" or "0.1.000.0013" or "0.1.000.0015" or "0.1.000.0016" or "0.1.000.0017" or "0.1.000.0018" or "0.1.000.0019" or "0.1.000.0020" or "0.1.000.0021" or "0.1.000.0022" or "0.1.000.0023" or "0.1.000.0024" or "0.1.000.0025" or "0.1.000.0026" or "0.1.000.0027") &&
+        saved==expected || ((saved.ParentVersion is "0.1.000.0002" or "0.1.000.0003" or "0.1.000.0004" or "0.1.000.0005" or "0.1.000.0006" or "0.1.000.0007" or "0.1.000.0008" or "0.1.000.0009" or "0.1.000.0010" or "0.1.000.0011" or "0.1.000.0012" or "0.1.000.0013" or "0.1.000.0015" or "0.1.000.0016" or "0.1.000.0017" or "0.1.000.0018" or "0.1.000.0019" or "0.1.000.0020" or "0.1.000.0021" or "0.1.000.0022" or "0.1.000.0023" or "0.1.000.0024" or "0.1.000.0025" or "0.1.000.0026" or "0.1.000.0027" or "1.0.000.0000") &&
             (saved with {ParentVersion=expected.ParentVersion})==expected);
 
     static ManagedDeviceResult ObserveUpgrade(string journal,ManagedDeviceRequest saved,ManagedDeviceResult receipt,

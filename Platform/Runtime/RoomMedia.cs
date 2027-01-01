@@ -212,6 +212,8 @@ namespace TouchpanelDirect.Runtime
                 }
             }
             if(routes[1]<=0)throw new InvalidDataException("Configured source unavailable");
+            var priorView=view;
+            bool routesChanged=!ids.SequenceEqual(routes);
             LastSources=room.availableSources;ids=routes;sourceId=routes[1];
             lastError="";
             observedId=room.currentSourceId ?? 0;
@@ -219,6 +221,7 @@ namespace TouchpanelDirect.Runtime
             slot=selected;
             int? page=off?0:selected>0?selected:on&&observedId>0?-1:(int?)null;
             Update(off ? Site.Room+" Off" : selected>0 ? names[selected] : on ? Site.Room+" On" : Site.Room+" unknown", page);
+            if(routesChanged && priorView==view)display(view.Status);
             StartupMute.Intent candidate = null;
             string outcome = null;
             lock (gate)

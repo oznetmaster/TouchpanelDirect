@@ -292,7 +292,7 @@ foreach(var r in rooms)
 }
 Check(installed.Values.Distinct().Count()==9 && sim.Commissions==9 && sim.Entries==9, "Unexpected commissioning sequence");
 Console.WriteLine("PASS 9 rooms, 9 child receipts, 9 configuration entries and ready observations");
-foreach (string oldVersion in new[] { "0.1.000.0006", "0.1.000.0007", "0.1.000.0008", "0.1.000.0009", "0.1.000.0010", "0.1.000.0011", "0.1.000.0012", "0.1.000.0013", "0.1.000.0015", "0.1.000.0016", "0.1.000.0017", "0.1.000.0018", "0.1.000.0019", "0.1.000.0020", "0.1.000.0021", "0.1.000.0022", "0.1.000.0023", "0.1.000.0024", "0.1.000.0025", "0.1.000.0026", "0.1.000.0027", "1.0.000.0001" })
+foreach (string oldVersion in new[] { "0.1.000.0006", "0.1.000.0007", "0.1.000.0008", "0.1.000.0009", "0.1.000.0010", "0.1.000.0011", "0.1.000.0012", "0.1.000.0013", "0.1.000.0015", "0.1.000.0016", "0.1.000.0017", "0.1.000.0018", "0.1.000.0019", "0.1.000.0020", "0.1.000.0021", "0.1.000.0022", "0.1.000.0023", "0.1.000.0024", "0.1.000.0025", "0.1.000.0026", "0.1.000.0027", "1.0.000.0000", "1.0.000.0001", "9.9.999.9999" })
 {
     string priorRoot = journal + "-upgrade-" + oldVersion;
     string priorRoom = ActiveJournal(priorRoot, SimulatedHome.Parent, 100);
@@ -304,7 +304,7 @@ foreach (string oldVersion in new[] { "0.1.000.0006", "0.1.000.0007", "0.1.000.0
     }
     async Task<ManagedDeviceResult> ObservePrior() =>
         await EnsureAsync(client, SimulatedHome.Parent, 100, priorRoot);
-    if (System.Version.Parse(oldVersion) > System.Version.Parse(version))
+    if (oldVersion == "1.0.000.0001" || System.Version.Parse(oldVersion) > System.Version.Parse(version))
     {
         await Reject<InvalidDataException>(() => ObservePrior());
         continue;
@@ -521,13 +521,16 @@ var backup = new LiveCommissioning.MigrationFile(labHost, labPin, RoomCommission
     "100:40;102:", "[]", oldRooms, [new(40, 100, "Player", "Player")],
     [new(100, "controlUp", [savedCommand]), new(102, "controlSource2Digit1", [savedCommand])]);
 LiveCommissioning.CheckMigration(backup, labHost, labPin, oldRooms, savedDevices);
-foreach (string previous in new[] { "0.1.000.0017", "0.1.000.0020", "0.1.000.0027" })
+foreach (string previous in new[] { "0.1.000.0017", "0.1.000.0020", "0.1.000.0027", "1.0.000.0000" })
     LiveCommissioning.CheckMigration(backup with { Version = previous }, labHost, labPin, oldRooms, savedDevices);
-await Reject<ReviewException>(() =>
+foreach (string unknown in new[] { "1.0.000.0001", "9.9.999.9999" })
 {
-    LiveCommissioning.CheckMigration(backup with { Version = "1.0.000.0001" }, labHost, labPin, oldRooms, savedDevices);
-    return Task.CompletedTask;
-});
+    await Reject<ReviewException>(() =>
+    {
+        LiveCommissioning.CheckMigration(backup with { Version = unknown }, labHost, labPin, oldRooms, savedDevices);
+        return Task.CompletedTask;
+    });
+}
 if (OperatingSystem.IsWindows())
 {
     await Reject<ReviewException>(() =>

@@ -21,10 +21,10 @@ internal static class Program
     private static Installation Site(int id) => new Installation("192.0.2.1", id,
         "Room " + id, "Player", 0, null, null, PROFILE);
 
-    private static PanelSpec Remote(int id, string address, string ip, string rf)
+    private static PanelSpec Remote(int id, string address, string ip, string rf, string profile = PROFILE)
     {
         var remote = new { Kind = "TSR-302", Address = address, IpId = ip,
-            RfId = rf, Room = id, ProfileJson = PROFILE };
+            RfId = rf, Room = id, ProfileJson = profile };
         return PanelSpec.LoadPlatform(Site(id), JsonSerializer.Serialize(new[] { remote })).Single();
     }
 
@@ -151,6 +151,60 @@ internal static class Program
                 lines.Single(line => line.StartsWith("IP35/RF06 ")).EndsWith("K1+ pass Left") &&
                 lines.Count(line => line.EndsWith("D1+ duplicate")) == 1,
                 "Gateway history leaked or was reset on reconnect");
+            var replacement = Remote(101, "192.0.2.34", "35", "05", PROFILE.Replace("Right","Down"));
+            var sibling = devices[1];
+            var other = devices[2];
+            var before = hub.Summary();
+            void Release(TcpClient c, byte rf) => Send(c, 5,0,9,0,0,6,32,rf,3,0,0,128);
+            void Press(TcpClient c, byte rf) { Release(c, rf); Tap(c, rf); Barrier(c); }
+            hub.Configure(new[] { sibling, replacement, other });
+            // A down spanning the edit is still held. It cannot trigger the new action.
+            Tap(renewed, 5);
+            Barrier(renewed);
+            Check(events.Count == 4, "Held key mapped twice");
+            Press(renewed, 5);
+            Check(events.Last() == "IP35/RF05:101:Down", "Revised handset mapping");
+            Press(renewed, 6);
+            Check(events.Last() == "IP35/RF06:102:Right", "Gateway sibling lost");
+            Press(second, 5);
+            Check(events.Last() == expected[2], "Other gateway lost");
+            hub.Configure(new[] { sibling, other });
+            Press(renewed, 5);
+            Check(events.Count == 7, "Removed handset still dispatches");
+            Press(renewed, 6);
+            hub.Configure(devices);
+            Press(renewed, 5);
+            Check(events.Count == 9 && events.Last() == expected[0] && hub.Summary() == before,
+                "Gateway restarted or rollback failed: " + hub.Summary());
+
+            PanelSpec Panel(string action)
+            {
+                var panel = new { Kind = "Touchpanel", Address = "192.0.2.40", IpId = "39",
+                    Room = 101, ProfileJson = PROFILE.Replace("Right", action) };
+                return PanelSpec.LoadPlatform(Site(101), JsonSerializer.Serialize(new[] { panel })).Single();
+            }
+            var wide = Panel("Right");
+            hub.Configure(devices.Append(wide).ToArray());
+            using var screen = Open(wide);
+            Send(screen, 5,0,5,0,0,2,3,0);
+            Barrier(screen);
+            var baseline = hub.Summary();
+            for (int i = 0; i < 20; i++)
+            {
+                string action = i % 2 == 0 ? "Down" : "Right";
+                hub.Configure(devices.Append(Panel(action)).ToArray());
+                Send(screen, 5,0,6,0,0,3,0,0,0, 5,0,6,0,0,3,0,0,128);
+                Barrier(screen);
+                Check(events.Last() == "IP39:101:" + action, "Touchpanel edit " + i);
+                Press(renewed, 6);
+                Press(second, 5);
+            }
+            Check(events.Count == 69 && hub.Summary() == baseline, "Unexpected socket reset or lost input");
+            hub.Configure(devices);
+            Press(renewed, 6);
+            Press(second, 5);
+            Check(events.Count == 71 && hub.Summary().Contains("restarted 1"), hub.Summary());
+            Console.WriteLine("PASS live IP edits, gateway member edits/removal, held key, concurrent peers and rollback");
             Console.WriteLine("PASS two loopback gateways, reused RF ID, two rooms, nested keys, status, unknown ID, duplicate and reconnect");
         }
         catch
@@ -329,8 +383,9 @@ internal static class Program
             stream.SetLength(0);
             stream.Write(bytes);
             stream.Position = 0;
-            session.Read();
+            session.ReadAsync().GetAwaiter().GetResult();
             session.Update("Must stay isolated", true, true, true, 1);
+            session.FlushAsync().GetAwaiter().GetResult();
             var reply = Encoding.ASCII.GetString(stream.ToArray(), bytes.Length, (int)stream.Length - bytes.Length);
             Check(!reply.Contains("Must stay isolated"), "Room feedback leaked");
             return reply;
@@ -353,6 +408,12 @@ internal static class Program
             Title = "Show", Duration = 120, Elapsed = 30 };
         const int start = int.MaxValue - 1000;
         Check(feed.Accept(sample.Encode(), start), "valid sample");
+        feed.Configure(["Player", "New"]);
+        Check(feed.Read("Player", start)?.Title == "Show", "Retained playback sample");
+        sample.Source = "New";
+        Check(feed.Accept(sample.Encode(), start), "Added playback source");
+        feed.Configure(["Player"]);
+        Check(feed.Read("New", start) == null && !feed.Accept(sample.Encode(), start), "Removed playback source");
         sample.Source = "Foreign";
         Check(!feed.Accept(sample.Encode(), start) && !feed.Accept([0,1],start), "reject unexpected input");
         var playback = one.Map.ForPlayer(1);
@@ -388,7 +449,7 @@ internal static class Program
         foreach (var value in new[] { 0, 10, 54, 2055, 2120, 2300, 2400, 2500 })
         {
             time = value;
-            cip.Read();
+            cip.ReadAsync().GetAwaiter().GetResult();
         }
 
         string[] expected = ["K1- orphan", "K1+ pass Inactive", "K1+ duplicate", "K1+ stale hold Mute",
@@ -410,7 +471,7 @@ internal static class Program
         foreach (var value in new[] { 3000, 3100, 3380 })
         {
             time = value;
-            volume.Read();
+            volume.ReadAsync().GetAwaiter().GetResult();
         }
         Check(history.Snapshot().EndsWith("K1+ hold repeat VolumeUpPressed"), "Real hold repeat");
 
@@ -431,9 +492,27 @@ internal static class Program
 
     private static async Task Main()
     {
+        {
+            var warmed = new TaskCompletionSource<ThreadPriority>(TaskCreationOptions.RunContinuationsAsynchronously);
+            int completions = 0;
+            TouchpanelDirect.Runtime.RokuArtwork.Warmed = priority => {
+                Interlocked.Increment(ref completions);
+                warmed.TrySetResult(priority);
+            };
+            TouchpanelDirect.Runtime.RokuArtwork.WarmOnStartup();
+            TouchpanelDirect.Runtime.RokuArtwork.WarmOnStartup();
+            if (await warmed.Task.WaitAsync(TimeSpan.FromSeconds(15)) != ThreadPriority.BelowNormal || completions != 1)
+                throw new Exception("Warm-up failed");
+            TouchpanelDirect.Runtime.RokuArtwork.Warmed = null;
+            Console.WriteLine("PASS startup WebP conversion once on below-normal background worker");
+        }
         await StartupMuteTests.Run();
         await TestInputHistory();
         TestMediaFeedback();
+        await IconGridTests.Run();
+        await RokuFormatTests.Run();
+        DynamicGridTests.Run();
+        await AsyncCipTests.Run();
         TestGateways();
         await TestMedia();
         await TestAbbreviatedRooms();

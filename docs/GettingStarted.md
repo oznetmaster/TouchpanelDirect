@@ -1,8 +1,8 @@
-# Start Touchpanel Direct 1.0.0-rc.1
+# Start Touchpanel Direct 1.1.0-rc.1
 
 ## Verify the pre-release before opening it
 
-Use the ZIP for your computer from the publisher's GitHub release. Before extracting it, compare its entire SHA-256 with the matching entry in SHA256SUMS.txt. For example, in the download folder run `Get-FileHash .\TouchpanelDirect-1.0.0-rc.1-win-x64-unsigned.zip` in PowerShell or `shasum -a 256 TouchpanelDirect-1.0.0-rc.1-osx-arm64-adhoc.zip` in Terminal. On Intel use the osx-x64 filename. A matching hash confirms the downloaded bytes. Verify the source separately. Stop if anything differs.
+Use the ZIP for your computer from the publisher's GitHub release. Before extracting it, compare its entire SHA-256 with the matching entry in SHA256SUMS.txt. For example, in the download folder run `Get-FileHash .\TouchpanelDirect-1.1.0-rc.1-win-x64-unsigned.zip` in PowerShell or `shasum -a 256 TouchpanelDirect-1.1.0-rc.1-osx-arm64-adhoc.zip` in Terminal. On Intel use the osx-x64 filename. A matching hash confirms the downloaded bytes. Verify the source separately. Stop if anything differs.
 
 Windows may show Unknown publisher or a SmartScreen warning. The Windows kit has no publisher signature. The Mac apps have local ad hoc signatures and lack Developer ID signing and Apple notarisation. If you need a verified publisher, wait for a signed release. Leave system security settings enabled.
 
@@ -79,3 +79,6 @@ When you connect, macOS can ask for the login Keychain password. Enter it only i
 * **Quit installer** clears the session, including logins still in use by the cache. Closing a browser tab alone leaves the installer running. To change lasting permission, review the item's Access Control in Keychain Access. See [Apple's Keychain access guide](https://support.apple.com/en-gb/guide/mac-help/kychn002/26/mac/26).
 
 Windows continues to use DPAPI. The separate local recovery key for protected records has its own access rules.
+## Adding a live app grid
+
+First confirm room selection and Room Off. Back up the project and profile, then configure one [live source](PlatformTransition.md#live-app-grids) and check the [tile assignments](LiveGrids.md) before adding it to other panels.
