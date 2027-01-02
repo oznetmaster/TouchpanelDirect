@@ -6,7 +6,7 @@
 
 *On the TSW-760, the strip down the left selects a source. The grid on the right launches an app on the selected Roku.*
 
-<p align="center"><img src="https://oznetmaster.github.io/TouchpanelDirect/images/tsr302-apple-tv.png" alt="TSR-302 showing Apple TV apps, Control Centre and the paused track" width="240" height="320"> <img src="https://oznetmaster.github.io/TouchpanelDirect/images/tsr302-roku.png" alt="TSR-302 showing six Roku apps above the source strip" width="240" height="320"> <img src="https://oznetmaster.github.io/TouchpanelDirect/images/tsr310-roku.png" alt="TSR-310 showing nine Roku apps" width="213" height="320"></p>
+<p align="center"><img src="https://oznetmaster.github.io/TouchpanelDirect/images/tsr302-apple-tv.png" alt="TSR-302 showing six Apple TV apps above the compact source strip" width="240" height="320"> <img src="https://oznetmaster.github.io/TouchpanelDirect/images/tsr302-roku.png" alt="TSR-302 showing six Roku apps above the source strip" width="240" height="320"> <img src="https://oznetmaster.github.io/TouchpanelDirect/images/tsr310-roku.png" alt="TSR-310 showing nine Roku apps" width="213" height="320"></p>
 
 *Apple TV and Roku on the TSR-302, followed by Roku on the TSR-310. The extra row on the larger remote brings three more apps within reach.*
 
