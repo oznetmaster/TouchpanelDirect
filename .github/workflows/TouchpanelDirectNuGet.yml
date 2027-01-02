@@ -32,21 +32,24 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:GITHUB_REF -cne 'refs/heads/main' -or $env:GITHUB_REPOSITORY -cne 'oznetmaster/TouchpanelDirect') { throw 'Dispatch this workflow on the default branch of the release repository.' }
-          $tag = 'v1.0.0-rc.1'
-          $commit = '81c1b4581c2d29f1e034ea7abb30a9a9df92758e'
+          $tag = 'v1.1.0-rc.1'
+          $commit = '2792dfa8a2e6b9350f0d0171814a9df8f79becd5'
           $id = 'CrestronHomeDriver.NeilColvin.TouchpanelDirect'
-          $package = "$id.1.0.0-rc.1.nupkg"
+          $package = "$id.1.1.0-rc.1.nupkg"
           $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" | ConvertFrom-Json
-          if ($LASTEXITCODE -or $release.id -ne 499151219 -or $release.draft -or !$release.prerelease -or $release.target_commitish -cne $commit -or $release.tag_name -cne $tag) { throw 'Unexpected GitHub release identity.' }
+          if ($LASTEXITCODE -or $release.id -ne 507160673 -or $release.draft -or !$release.prerelease -or $release.target_commitish -cne $commit -or $release.tag_name -cne $tag) { throw 'Unexpected GitHub release identity.' }
+          if ($release.assets.Count -ne 8) { throw 'Unexpected release asset inventory.' }
           $ref = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$tag" | ConvertFrom-Json
           if ($LASTEXITCODE) { throw 'Release tag missing.' }
           $tagCommit = $ref.object.sha
           if ($ref.object.type -eq 'tag') { $tagCommit = (gh api "repos/$env:GITHUB_REPOSITORY/git/tags/$tagCommit" | ConvertFrom-Json).object.sha }
           if ($LASTEXITCODE -or $tagCommit -cne $commit) { throw 'Release tag does not match the frozen source.' }
           $expected = [ordered]@{
-            'SHA256SUMS.txt' = 'a0c1614853a0d2ecd6b0fb9205e206d33d9ec869fd752f25b07b5b9a035fb916'
-            'TouchpanelDirect.pkg' = '6a44a58297c43352d93319f1df20b7727744d50f8ee27998e637b14a7d9027b2'
-            $package = 'db99b80d5aa30bc8c6be98e3d4c557188e0e6742f7f04b71d5e4a000a643c0a0'
+            'SHA256SUMS.txt' = 'f0979f5796e15b05d6b9aeb39027141844ce977add86798364158fe4703f1fb9'
+            'TouchpanelDirect.pkg' = '1f4889bf7e3557b731df2f7a559b0fd330779ddf36f0777437abd5cb28781c68'
+            $package = '34bd9241c52fc71347aeb9500485f6f96a496b7e3cc6a827cf9e476120974121'
+            'CHANGELOG.md' = '4fe4f11524a8d57df67bdb5ef4a63de572f917387ab738ec0d4a6bd27d1d5a1e'
+            'ReleaseNotes.md' = 'c8080acaad0a3b3ba75747369a2ac340f13f42509f8c54b52ddf615d48fdb8c7'
           }
           $dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'verified-touchpanel-direct-rc')
           foreach ($entry in $expected.GetEnumerator()) {
@@ -56,9 +59,14 @@ jobs:
             Invoke-WebRequest -Uri $asset[0].browser_download_url -OutFile $path
             if ((Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -cne $entry.Value) { throw "Checksum mismatch: $($entry.Key)." }
           }
-          foreach ($name in @('TouchpanelDirect-1.0.0-rc.1-win-x64-unsigned.zip','TouchpanelDirect-1.0.0-rc.1-osx-arm64-adhoc.zip','TouchpanelDirect-1.0.0-rc.1-osx-x64-adhoc.zip')) {
+          $kits = [ordered]@{
+            'TouchpanelDirect-1.1.0-rc.1-osx-arm64-adhoc.zip' = 'd0f72ef943491553cdab08fead48c0bdc81db06fb9a466523cc5b53f9effaeb1'
+            'TouchpanelDirect-1.1.0-rc.1-osx-x64-adhoc.zip' = '297387ccf31e8927fe613f796d70d1a64ba6ed7f2947cf4573db3781298e1f82'
+            'TouchpanelDirect-1.1.0-rc.1-win-x64-unsigned.zip' = 'e967c5061a8f611094b23cf5c1ee09ae08086448d36c4f1d419d6109a200cd18'
+          }
+          foreach ($name in $kits.Keys) {
             $asset = @($release.assets | Where-Object name -CEQ $name)
-            if ($asset.Count -ne 1) { throw "Missing installer $name." }
+            if ($asset.Count -ne 1 -or $asset[0].digest -cne "sha256:$($kits[$name])") { throw "Unexpected installer digest $name." }
             $response = Invoke-WebRequest -Uri $asset[0].browser_download_url -Method Head -MaximumRedirection 10
             if ($response.StatusCode -ne 200) { throw "Installer link unavailable: $name." }
           }
