@@ -10,6 +10,7 @@ param(
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 if(!(Test-Path Installer/Setup.html)){throw 'Wrong source directory'}
+& "$PSScriptRoot/Assert-ReleaseChangelog.ps1" -Path CHANGELOG.md -Version '1.1.0-rc.1'
 $hash='1F4889BF7E3557B731DF2F7A559B0FD330779DDF36F0777437ABD5CB28781C68'
 $pkg='Platform/bin/verified/TouchpanelDirect.pkg'
 if((Get-FileHash $pkg).Hash -ne $hash){throw 'Driver digest changed'}

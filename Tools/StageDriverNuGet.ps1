@@ -8,6 +8,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $dir = (Resolve-Path -LiteralPath $Directory).Path
 $id = 'CrestronHomeDriver.NeilColvin.TouchpanelDirect'
 $version = '1.1.0-rc.1'
+& "$PSScriptRoot/Assert-ReleaseChangelog.ps1" -Path "$root/CHANGELOG.md" -Version $version
 $repo = 'https://github.com/oznetmaster/TouchpanelDirect'
 $release = "$repo/releases/download/v$version"
 $commit = git -C $root rev-parse HEAD

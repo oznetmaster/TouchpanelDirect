@@ -7,6 +7,7 @@ $root=Split-Path $PSScriptRoot -Parent
 Set-Location $root
 $prefix='mac-preview'
 if($ProductionStage){
+ & "$PSScriptRoot/Assert-ReleaseChangelog.ps1" -Path CHANGELOG.md -Version '1.1.0-rc.1'
  $ProductionStage=(Resolve-Path -LiteralPath $ProductionStage).Path
  $support=Join-Path $ProductionStage 'Touchpanel Direct'
  if(!(Test-Path "$support/docs/GettingStarted.md")){throw 'Stage the Windows and common files first.'}
