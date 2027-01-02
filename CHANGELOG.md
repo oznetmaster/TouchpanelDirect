@@ -5,9 +5,9 @@
 The SDK 29 platform driver reports version **1.1.000.0151**.
 
 - Switched panel feedback to event-driven updates and asynchronous CIP and image transfers. Each connection preserves write order.
-- Reused prepared images across panels and accelerated Roku artwork resizing. Compatible Apple JPEGs can be served directly.
-- Added shared Apple TV and Roku grids with optional preconfigured VT Pro-e subpages. The processor can serve artwork locally. A missing picture leaves the app name usable.
-- When the app list changes, the driver clears displaced graphics and their old actions. It uses the current list when you reopen a grid or a panel requests its joins.
+- Added live app grids for compatible source drivers. Panels can share one feed per source and use optional preconfigured VT Pro-e subpages.
+- The processor caches and serves artwork across panels. It resizes images faster and serves compatible JPEGs without converting them. If artwork is unavailable, the app name remains selectable.
+- Open grids update when the source changes its app list. Touchpanel Direct clears outdated images and button actions, then uses the latest list when a panel reopens the grid or requests its joins.
 - Improved source following after quiet periods and reconnects. Repeated equivalent room snapshots no longer trigger duplicate status feedback.
 - The installer accepts commissioning receipts and migration backups from 1.0.0-rc.1 (driver 1.0.000.0000). Existing site and device identity checks still apply.
 - The project scanner reads indirect graphic path serial joins. Review the [grid setup](docs/LiveGrids.md) before changing the panel profile.
