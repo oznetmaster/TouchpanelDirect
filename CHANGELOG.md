@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0-rc.1 (unreleased)
+## 1.1.0-rc.1 - 2027-01-02
 
 The SDK 29 platform driver reports version **1.1.000.0151**.
 
